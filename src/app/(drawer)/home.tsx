@@ -1,9 +1,16 @@
+import { ProfileAvatar, StoryArtwork } from '@/components/StoryArtwork';
+import { StoryCard } from '@/components/StoryCard';
+import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
+import { useAudioStore } from '@/store/useAudioStore';
+import { useLibraryStore } from '@/store/useLibraryStore';
+import { useSessionStore } from '@/store/useSessionStore';
+import type { IslandName } from '@/types/models';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation, useRouter } from 'expo-router';
 import type { DrawerNavigationProp } from 'expo-router/drawer';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -13,13 +20,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProfileAvatar, StoryArtwork } from '@/components/StoryArtwork';
-import { StoryCard } from '@/components/StoryCard';
-import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
-import { useAudioStore } from '@/store/useAudioStore';
-import { useLibraryStore } from '@/store/useLibraryStore';
-import { useSessionStore } from '@/store/useSessionStore';
-import type { IslandName } from '@/types/models';
 
 const ISLAND_FILTERS: { key: IslandName; label: string }[] = [
   { key: 'Semua', label: 'Semua' },
@@ -27,6 +27,7 @@ const ISLAND_FILTERS: { key: IslandName; label: string }[] = [
   { key: 'Sumatera', label: 'Sumatera' },
   { key: 'Kalimantan', label: 'Kalimantan' },
   { key: 'Papua', label: 'Papua' },
+  { key: 'Sulawesi', label: 'Sulawesi' },
 ];
 
 function getTimeGreeting(): string {

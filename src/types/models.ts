@@ -62,6 +62,13 @@ export interface StoryHotspot {
   badgeColor: 'gold' | 'teal' | 'orange';
 }
 
+export interface TextSegment {
+  text: string;
+  startMs: number;
+  endMs: number;
+  autoSfxKey?: SfxKey;
+}
+
 export interface StoryPage {
   id: string;
   storyId: string;
@@ -69,6 +76,7 @@ export interface StoryPage {
   artworkKey: StoryArtworkKey;
   text: string;
   highlightPhrase: string | null;
+  segments?: TextSegment[];
   hotspots: StoryHotspot[];
 }
 
