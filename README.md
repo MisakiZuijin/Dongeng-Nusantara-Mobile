@@ -1,7 +1,8 @@
-# Welcome to your Expo app 👋
+# Dongeng Nusantara Mobile 📚✨
 
-This is Desain https://www.figma.com/design/2fLQ6or1xTe2aolALANJx4/Dongeng.?node-id=1-103&t=KaRu7NaUYU63PAor-1
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi mobile interaktif berbasis **Expo (React Native)** untuk membaca cerita rakyat Nusantara bagi anak-anak, dilengkapi narasi suara otomatis, sorotan teks bergerak (*karaoke highlight*), efek suara interaktif (*auto-SFX* & *hotspot*), serta audio pengantar tidur.
+
+- **Desain Figma:** [Dongeng Nusantara Design](https://www.figma.com/design/2fLQ6or1xTe2aolALANJx4/Dongeng.?node-id=1-103&t=KaRu7NaUYU63PAor-1)
 
 ## Get started
 
@@ -17,41 +18,26 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+*(Catatan: Seluruh file audio narasi dan timestamp sorotan kata sudah tersedia di repositori, sehingga tidak perlu menginstal Python untuk menjalankan aplikasi.)*
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Struktur Proyek
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+├── assets/audio/
+│   ├── bedtime/               # Musik latar pengantar tidur (.wav)
+│   ├── narration/             # 37 file audio narasi tiap halaman cerita (.mp3)
+│   └── sfx/                   # Efek suara interaktif (.wav)
+├── src/
+│   ├── app/                   # File-based routing (expo-router)
+│   │   ├── (auth)/            # Layar masuk & daftar
+│   │   ├── (drawer)/          # Beranda, Rak Buku, Favorit, Audio Tidur, Pengaturan Orang Tua
+│   │   ├── reader/[id]        # Layar pembaca interaktif & sinkronisasi narasi
+│   │   └── story/[id]         # Detail dongeng
+│   ├── components/            # Komponen UI (StoryArtwork, Hotspot, ParentalGateModal, dll.)
+│   ├── db/                    # Skema SQLite & data awal (seedData.ts)
+│   ├── store/                 # State management (Zustand)
+│   └── types/                 # Definisi tipe TypeScript
+├── generated_segments.json    # Data timestamp highlight per kata & pemicu auto-SFX
+├── generate_narration.py      # (Opsional) Skrip generator TTS suara narator
+└── sync_exact_timestamps.py   # (Opsional) Skrip sinkronisasi timestamp kata dari MP3
 ```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.

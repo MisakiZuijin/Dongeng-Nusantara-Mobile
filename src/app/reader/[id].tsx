@@ -1,8 +1,22 @@
+import { ButtonPrimary } from '@/components/ButtonPrimary';
+import { StoryArtwork } from '@/components/StoryArtwork';
+import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
+import { getStoryById, getStoryPages } from '@/db/database';
+import { SEED_STORY_PAGES } from '@/db/seedData';
+import { useLibraryStore } from '@/store/useLibraryStore';
+import { useSessionStore } from '@/store/useSessionStore';
+import type {
+  SfxKey,
+  StoryHotspot,
+  StoryPage,
+  StoryWithProgress,
+  TextSegment,
+} from '@/types/models';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useAudioPlayer } from 'expo-audio';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -19,33 +33,80 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ButtonPrimary } from '@/components/ButtonPrimary';
-import { StoryArtwork } from '@/components/StoryArtwork';
-import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
-import { getStoryById, getStoryPages } from '@/db/database';
-import { useLibraryStore } from '@/store/useLibraryStore';
-import { useSessionStore } from '@/store/useSessionStore';
-import type { SfxKey, StoryHotspot, StoryPage, StoryWithProgress } from '@/types/models';
 
 const SFX_SOURCES: Record<SfxKey, number> = {
   sfx_chime: require('../../../assets/audio/sfx_chime.wav'),
   sfx_wave: require('../../../assets/audio/sfx_wave.wav'),
 };
 
+const NARRATION_SOURCES: Record<string, number> = {
+  'timun-mas-1': require('../../../assets/audio/narration/timun-mas-1.mp3'),
+  'timun-mas-2': require('../../../assets/audio/narration/timun-mas-2.mp3'),
+  'timun-mas-3': require('../../../assets/audio/narration/timun-mas-3.mp3'),
+  'timun-mas-4': require('../../../assets/audio/narration/timun-mas-4.mp3'),
+  'timun-mas-5': require('../../../assets/audio/narration/timun-mas-5.mp3'),
+  'timun-mas-6': require('../../../assets/audio/narration/timun-mas-6.mp3'),
+  'timun-mas-7': require('../../../assets/audio/narration/timun-mas-7.mp3'),
+  'timun-mas-8': require('../../../assets/audio/narration/timun-mas-8.mp3'),
+
+  'sang-kancil-1': require('../../../assets/audio/narration/sang-kancil-1.mp3'),
+  'sang-kancil-2': require('../../../assets/audio/narration/sang-kancil-2.mp3'),
+  'sang-kancil-3': require('../../../assets/audio/narration/sang-kancil-3.mp3'),
+  'sang-kancil-4': require('../../../assets/audio/narration/sang-kancil-4.mp3'),
+  'sang-kancil-5': require('../../../assets/audio/narration/sang-kancil-5.mp3'),
+
+  'danau-toba-1': require('../../../assets/audio/narration/danau-toba-1.mp3'),
+  'danau-toba-2': require('../../../assets/audio/narration/danau-toba-2.mp3'),
+  'danau-toba-3': require('../../../assets/audio/narration/danau-toba-3.mp3'),
+  'danau-toba-4': require('../../../assets/audio/narration/danau-toba-4.mp3'),
+  'danau-toba-5': require('../../../assets/audio/narration/danau-toba-5.mp3'),
+  'danau-toba-6': require('../../../assets/audio/narration/danau-toba-6.mp3'),
+
+  'bawang-merah-1': require('../../../assets/audio/narration/bawang-merah-1.mp3'),
+  'bawang-merah-2': require('../../../assets/audio/narration/bawang-merah-2.mp3'),
+  'bawang-merah-3': require('../../../assets/audio/narration/bawang-merah-3.mp3'),
+  'bawang-merah-4': require('../../../assets/audio/narration/bawang-merah-4.mp3'),
+  'bawang-merah-5': require('../../../assets/audio/narration/bawang-merah-5.mp3'),
+
+  'pesut-mahakam-1': require('../../../assets/audio/narration/pesut-mahakam-1.mp3'),
+  'pesut-mahakam-2': require('../../../assets/audio/narration/pesut-mahakam-2.mp3'),
+  'pesut-mahakam-3': require('../../../assets/audio/narration/pesut-mahakam-3.mp3'),
+  'pesut-mahakam-4': require('../../../assets/audio/narration/pesut-mahakam-4.mp3'),
+
+  'nene-mallomo-1': require('../../../assets/audio/narration/nene-mallomo-1.mp3'),
+  'nene-mallomo-2': require('../../../assets/audio/narration/nene-mallomo-2.mp3'),
+  'nene-mallomo-3': require('../../../assets/audio/narration/nene-mallomo-3.mp3'),
+  'nene-mallomo-4': require('../../../assets/audio/narration/nene-mallomo-4.mp3'),
+
+  'cendrawasih-papua-1': require('../../../assets/audio/narration/cendrawasih-papua-1.mp3'),
+  'cendrawasih-papua-2': require('../../../assets/audio/narration/cendrawasih-papua-2.mp3'),
+  'cendrawasih-papua-3': require('../../../assets/audio/narration/cendrawasih-papua-3.mp3'),
+  'cendrawasih-papua-4': require('../../../assets/audio/narration/cendrawasih-papua-4.mp3'),
+  'cendrawasih-papua-5': require('../../../assets/audio/narration/cendrawasih-papua-5.mp3'),
+};
+
 const FONT_SIZES = [15, 17, 20] as const;
 
 function HotspotBadge({
   hotspot,
+  isAutoHighlighted,
   onPress,
 }: {
   hotspot: StoryHotspot;
+  isAutoHighlighted?: boolean;
   onPress: () => void;
 }) {
   const pulse = useSharedValue(1);
 
   useEffect(() => {
-    pulse.value = withRepeat(withTiming(1.22, { duration: 1100 }), -1, true);
-  }, [pulse]);
+    pulse.value = withRepeat(
+      withTiming(isAutoHighlighted ? 1.45 : 1.22, {
+        duration: isAutoHighlighted ? 550 : 1100,
+      }),
+      -1,
+      true
+    );
+  }, [pulse, isAutoHighlighted]);
 
   const pulseStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pulse.value }],
@@ -83,7 +144,13 @@ function HotspotBadge({
             pulseStyle,
           ]}
         />
-        <View style={[styles.hotspotCircle, { backgroundColor: bg }]}>
+        <View
+          style={[
+            styles.hotspotCircle,
+            { backgroundColor: bg },
+            isAutoHighlighted && styles.hotspotCircleActive,
+          ]}
+        >
           <MaterialIcons
             name={hotspot.sfxKey === 'sfx_wave' ? 'waves' : 'touch-app'}
             size={16}
@@ -91,7 +158,12 @@ function HotspotBadge({
           />
         </View>
       </View>
-      <View style={styles.hotspotLabelPill}>
+      <View
+        style={[
+          styles.hotspotLabelPill,
+          isAutoHighlighted && { backgroundColor: COLORS.sunsetOrange },
+        ]}
+      >
         <Text style={styles.hotspotLabelText}>{hotspot.label}</Text>
       </View>
     </Pressable>
@@ -101,17 +173,49 @@ function HotspotBadge({
 function HighlightedParagraph({
   text,
   phrase,
+  segments,
+  activeSegmentIndex,
+  isNarrating,
   fontSize,
   nightMode,
 }: {
   text: string;
   phrase: string | null;
+  segments?: TextSegment[];
+  activeSegmentIndex: number;
+  isNarrating: boolean;
   fontSize: number;
   nightMode: boolean;
 }) {
   const textColor = nightMode ? COLORS.warmCreamAlt : COLORS.midnightBlue;
   const lineHeight = fontSize + 10;
+  const highlightStyle = {
+    backgroundColor: nightMode
+      ? 'rgba(255, 184, 0, 0.28)'
+      : COLORS.karaokeHighlight,
+    color: nightMode ? COLORS.goldenAccent : COLORS.midnightBlue,
+  };
 
+  // Mode 1: Highlight dinamis mengikuti narasi saat tombol Putar Narasi aktif
+  if (isNarrating && segments && segments.length > 0) {
+    return (
+      <Text style={[styles.storyText, { fontSize, lineHeight, color: textColor }]}>
+        {segments.map((seg, idx) => {
+          const isActive = idx === activeSegmentIndex;
+          return (
+            <Text
+              key={idx}
+              style={isActive ? [styles.highlightedSpan, highlightStyle] : undefined}
+            >
+              {seg.text}
+            </Text>
+          );
+        })}
+      </Text>
+    );
+  }
+
+  // Mode 2: Highlight statis default saat belum diputar
   if (!phrase || !text.includes(phrase)) {
     return (
       <Text style={[styles.storyText, { fontSize, lineHeight, color: textColor }]}>
@@ -127,19 +231,7 @@ function HighlightedParagraph({
   return (
     <Text style={[styles.storyText, { fontSize, lineHeight, color: textColor }]}>
       {before}
-      <Text
-        style={[
-          styles.highlightedSpan,
-          {
-            backgroundColor: nightMode
-              ? 'rgba(255, 184, 0, 0.28)'
-              : COLORS.karaokeHighlight,
-            color: nightMode ? COLORS.goldenAccent : COLORS.midnightBlue,
-          },
-        ]}
-      >
-        {phrase}
-      </Text>
+      <Text style={[styles.highlightedSpan, highlightStyle]}>{phrase}</Text>
       {after}
     </Text>
   );
@@ -165,12 +257,14 @@ export default function StoryReaderScreen() {
   const [completionModal, setCompletionModal] = useState(false);
   const [updatedStreak, setUpdatedStreak] = useState(0);
   const [sfxFeedback, setSfxFeedback] = useState<string | null>(null);
+  const [autoActiveSfx, setAutoActiveSfx] = useState<SfxKey | null>(null);
+
+  const triggeredSegmentsRef = useRef<Set<number>>(new Set());
 
   const chimePlayer = useAudioPlayer(SFX_SOURCES.sfx_chime);
   const wavePlayer = useAudioPlayer(SFX_SOURCES.sfx_wave);
-  const narrationAmbient = useAudioPlayer(
-    require('../../../assets/audio/lullaby_gamelan.wav')
-  );
+  const voicePlayer = useAudioPlayer(null);
+  const voiceStatus = useAudioPlayerStatus(voicePlayer);
 
   useEffect(() => {
     if (!id) return;
@@ -196,25 +290,155 @@ export default function StoryReaderScreen() {
     };
   }, [id, activeProfile?.id]);
 
-  useEffect(() => {
-    narrationAmbient.loop = true;
-    if (isNarrating && !isMuted) {
-      narrationAmbient.volume = 0.4;
-      narrationAmbient.play();
-    } else {
-      narrationAmbient.pause();
-    }
-  }, [isNarrating, isMuted, narrationAmbient]);
-
   const currentPage = pages[pageIdx];
+
+const [playbackMs, setPlaybackMs] = useState(0);
+
+  // Pelacak waktu aktif setiap 50ms agar sorotan berjalan mulus di Web maupun Mobile
+  useEffect(() => {
+    if (!isNarrating) {
+      setPlaybackMs(0);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const currentSec = voicePlayer.currentTime ?? 0;
+      setPlaybackMs(currentSec * 1000);
+    }, 50);
+
+    return () => clearInterval(interval);
+  }, [isNarrating, voicePlayer]);
+
+  // Ambil segments dari SEED_STORY_PAGES atau pecah kata otomatis sebagai fallback
+  const currentSegments = useMemo(() => {
+    if (!currentPage) return [];
+    const seedMatch = SEED_STORY_PAGES.find((p) => p.id === currentPage.id);
+    const existing = seedMatch?.segments ?? currentPage.segments ?? [];
+    if (existing.length > 0) return existing;
+
+    const totalDurationMs =
+      (voicePlayer.duration && voicePlayer.duration > 0
+        ? voicePlayer.duration
+        : 6) * 1000;
+    const words = currentPage.text.match(/\S+\s*/g) ?? [currentPage.text];
+    const stepMs = totalDurationMs / words.length;
+    const midIdx = Math.floor(words.length / 2);
+    const defaultSfx = currentPage.hotspots[0]?.sfxKey;
+
+    return words.map((word, idx) => ({
+      text: word,
+      startMs: idx * stepMs,
+      endMs: (idx + 1) * stepMs,
+      autoSfxKey: idx === midIdx ? defaultSfx : undefined,
+    }));
+  }, [currentPage, voicePlayer.duration]);
+
+  // Ganti sumber audio narasi setiap kali berpindah halaman
+  useEffect(() => {
+    if (!currentPage) return;
+    triggeredSegmentsRef.current.clear();
+    setAutoActiveSfx(null);
+    setPlaybackMs(0);
+
+    const source = NARRATION_SOURCES[currentPage.id];
+    if (source) {
+      voicePlayer.replace(source);
+      if (isNarrating) {
+        voicePlayer.volume = isMuted ? 0 : 1;
+        voicePlayer.play();
+      }
+    } else {
+      voicePlayer.pause();
+    }
+  }, [currentPage?.id]);
+
+  // Sinkronisasi tombol Play/Pause dan Mute untuk suara narator
+  useEffect(() => {
+    voicePlayer.volume = isMuted ? 0 : 1;
+    if (isNarrating) {
+      if (voiceStatus.didJustFinish) {
+        triggeredSegmentsRef.current.clear();
+        setPlaybackMs(0);
+        voicePlayer.seekTo(0);
+      }
+      voicePlayer.play();
+    } else {
+      voicePlayer.pause();
+    }
+  }, [isNarrating, isMuted]);
+
+
+  //true section
+useEffect(() => {
+    if (!voiceStatus.didJustFinish || !isNarrating) return;
+
+    setAutoActiveSfx(null);
+
+    if (pageIdx >= pages.length - 1) {
+      setIsNarrating(false);
+    }
+  }, [voiceStatus.didJustFinish, isNarrating, pageIdx, pages.length]);
+
+  const SYNC_OFFSET_MS = 100;
+
+  // Hitung indeks kata yang sedang aktif disorot kuning
+  const activeSegmentIndex = useMemo(() => {
+    if (!isNarrating || currentSegments.length === 0) return -1;
+    return currentSegments.findIndex(
+      (seg) => playbackMs >= seg.startMs && playbackMs <= seg.endMs
+    );
+  }, [isNarrating, currentSegments, playbackMs]);
+
+  // Picu SFX secara otomatis tanpa perlu diklik saat segmen terkait dibaca
+  useEffect(() => {
+    if (!isNarrating || activeSegmentIndex === -1) return;
+    const seg = currentSegments[activeSegmentIndex];
+    if (!seg?.autoSfxKey || triggeredSegmentsRef.current.has(activeSegmentIndex)) {
+      return;
+    }
+
+    triggeredSegmentsRef.current.add(activeSegmentIndex);
+    const sfxKey = seg.autoSfxKey;
+
+    // Nyalakan highlight pada tombol hotspot terkait
+    setAutoActiveSfx(sfxKey);
+    const matchingHotspot = currentPage?.hotspots.find((h) => h.sfxKey === sfxKey);
+    if (matchingHotspot) {
+      setSfxFeedback(matchingHotspot.label);
+    }
+
+    const timer = setTimeout(() => {
+      setAutoActiveSfx(null);
+      setSfxFeedback(null);
+    }, 1800);
+
+    if (!isMuted) {
+      const p = sfxKey === 'sfx_wave' ? wavePlayer : chimePlayer;
+      p.volume = 0.65;
+      p.seekTo(0);
+      p.play();
+    }
+
+    return () => clearTimeout(timer);
+  }, [activeSegmentIndex, isNarrating, currentSegments, currentPage, isMuted]);
 
   const handleTriggerHotspot = (hs: StoryHotspot) => {
     setSfxFeedback(hs.label);
     setTimeout(() => setSfxFeedback(null), 1600);
     if (isMuted) return;
     const p = hs.sfxKey === 'sfx_wave' ? wavePlayer : chimePlayer;
+    p.volume = 0.85;
     p.seekTo(0);
     p.play();
+  };
+
+  const handleSafeBack = () => {
+    setIsNarrating(false);
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(drawer)/home');
+    }
   };
 
   const handlePrev = async () => {
@@ -270,7 +494,7 @@ export default function StoryReaderScreen() {
     return (
       <View style={styles.centerState}>
         <Text style={styles.errorTitle}>Halaman cerita tidak tersedia.</Text>
-        <ButtonPrimary label="Kembali" onPress={() => router.back()} />
+        <ButtonPrimary label="Kembali" onPress={handleSafeBack} />
       </View>
     );
   }
@@ -281,7 +505,7 @@ export default function StoryReaderScreen() {
     <View style={[styles.root, { backgroundColor: bgSurface }]}>
       <StatusBar style={nightMode ? 'light' : 'dark'} />
 
-      {/* Upper 62% Scene Illustration + Floating Controls */}
+      {/* Upper 60% Scene Illustration + Floating Controls */}
       <View style={styles.sceneWrap}>
         <StoryArtwork
           artworkKey={currentPage.artworkKey}
@@ -293,6 +517,7 @@ export default function StoryReaderScreen() {
           <HotspotBadge
             key={hs.id}
             hotspot={hs}
+            isAutoHighlighted={autoActiveSfx === hs.sfxKey}
             onPress={() => handleTriggerHotspot(hs)}
           />
         ))}
@@ -311,10 +536,7 @@ export default function StoryReaderScreen() {
           ]}
         >
           <Pressable
-            onPress={() => {
-              setIsNarrating(false);
-              router.back();
-            }}
+            onPress={handleSafeBack}
             hitSlop={10}
             style={styles.circleBtn}
             accessibilityLabel="Tutup Pembaca"
@@ -367,7 +589,7 @@ export default function StoryReaderScreen() {
         </View>
       </View>
 
-      {/* Lower 38% Text & Navigation */}
+      {/* Lower 40% Text & Navigation */}
       <View
         style={[
           styles.textPanel,
@@ -385,6 +607,9 @@ export default function StoryReaderScreen() {
           <HighlightedParagraph
             text={currentPage.text}
             phrase={currentPage.highlightPhrase}
+            segments={currentSegments}
+            activeSegmentIndex={activeSegmentIndex}
+            isNarrating={isNarrating}
             fontSize={FONT_SIZES[fontIdx]}
             nightMode={nightMode}
           />
@@ -577,6 +802,10 @@ const styles = StyleSheet.create({
     borderColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  hotspotCircleActive: {
+    borderWidth: 3,
+    borderColor: COLORS.goldenYellow,
   },
   hotspotLabelPill: {
     backgroundColor: 'rgba(30, 34, 70, 0.86)',

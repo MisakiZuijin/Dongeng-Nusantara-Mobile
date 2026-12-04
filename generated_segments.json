@@ -1,0 +1,5013 @@
+{
+  "timun-mas-1": {
+    "narrationAudioKey": "timun_mas_1",
+    "segments": [
+      {
+        "text": "Dahulu ",
+        "startMs": 0,
+        "endMs": 740
+      },
+      {
+        "text": "kala ",
+        "startMs": 740,
+        "endMs": 933
+      },
+      {
+        "text": "di ",
+        "startMs": 933,
+        "endMs": 1126
+      },
+      {
+        "text": "sebuah ",
+        "startMs": 1126,
+        "endMs": 1320
+      },
+      {
+        "text": "desa ",
+        "startMs": 1320,
+        "endMs": 1620
+      },
+      {
+        "text": "yang ",
+        "startMs": 1620,
+        "endMs": 1780
+      },
+      {
+        "text": "asri ",
+        "startMs": 1780,
+        "endMs": 2060
+      },
+      {
+        "text": "di ",
+        "startMs": 2060,
+        "endMs": 2220
+      },
+      {
+        "text": "Jawa ",
+        "startMs": 2220,
+        "endMs": 2480
+      },
+      {
+        "text": "Tengah, ",
+        "startMs": 2480,
+        "endMs": 3400
+      },
+      {
+        "text": "hiduplah ",
+        "startMs": 3400,
+        "endMs": 3700
+      },
+      {
+        "text": "seorang ",
+        "startMs": 3700,
+        "endMs": 3980
+      },
+      {
+        "text": "janda ",
+        "startMs": 3980,
+        "endMs": 4290
+      },
+      {
+        "text": "baik ",
+        "startMs": 4290,
+        "endMs": 4600
+      },
+      {
+        "text": "hati ",
+        "startMs": 4600,
+        "endMs": 4920,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "bernama ",
+        "startMs": 4920,
+        "endMs": 5280
+      },
+      {
+        "text": "Mbok ",
+        "startMs": 5280,
+        "endMs": 5670
+      },
+      {
+        "text": "Srini. ",
+        "startMs": 5670,
+        "endMs": 7140
+      },
+      {
+        "text": "Setiap ",
+        "startMs": 7140,
+        "endMs": 7580
+      },
+      {
+        "text": "hari ",
+        "startMs": 7580,
+        "endMs": 7960
+      },
+      {
+        "text": "ia ",
+        "startMs": 7960,
+        "endMs": 8000
+      },
+      {
+        "text": "berdoa ",
+        "startMs": 8000,
+        "endMs": 8440
+      },
+      {
+        "text": "agar ",
+        "startMs": 8440,
+        "endMs": 8700
+      },
+      {
+        "text": "dikaruniai ",
+        "startMs": 8700,
+        "endMs": 9170
+      },
+      {
+        "text": "seorang ",
+        "startMs": 9170,
+        "endMs": 9640
+      },
+      {
+        "text": "anak ",
+        "startMs": 9640,
+        "endMs": 9860
+      },
+      {
+        "text": "untuk ",
+        "startMs": 9860,
+        "endMs": 10240
+      },
+      {
+        "text": "menemani ",
+        "startMs": 10240,
+        "endMs": 10760
+      },
+      {
+        "text": "hari-harinya.",
+        "startMs": 10760,
+        "endMs": 11280
+      }
+    ]
+  },
+  "timun-mas-2": {
+    "narrationAudioKey": "timun_mas_2",
+    "segments": [
+      {
+        "text": "Suatu ",
+        "startMs": 0,
+        "endMs": 540
+      },
+      {
+        "text": "malam ",
+        "startMs": 540,
+        "endMs": 780
+      },
+      {
+        "text": "raksasa ",
+        "startMs": 780,
+        "endMs": 1100
+      },
+      {
+        "text": "hijau ",
+        "startMs": 1100,
+        "endMs": 1620
+      },
+      {
+        "text": "bernama ",
+        "startMs": 1620,
+        "endMs": 1980
+      },
+      {
+        "text": "Buto ",
+        "startMs": 1980,
+        "endMs": 2320
+      },
+      {
+        "text": "Ijo ",
+        "startMs": 2320,
+        "endMs": 2560
+      },
+      {
+        "text": "muncul ",
+        "startMs": 2560,
+        "endMs": 2920
+      },
+      {
+        "text": "dan ",
+        "startMs": 2920,
+        "endMs": 3240
+      },
+      {
+        "text": "memberi ",
+        "startMs": 3240,
+        "endMs": 3520
+      },
+      {
+        "text": "Mbok ",
+        "startMs": 3520,
+        "endMs": 3833
+      },
+      {
+        "text": "Srini ",
+        "startMs": 3833,
+        "endMs": 4146
+      },
+      {
+        "text": "biji ",
+        "startMs": 4146,
+        "endMs": 4460
+      },
+      {
+        "text": "mentimun ",
+        "startMs": 4460,
+        "endMs": 4900
+      },
+      {
+        "text": "ajaib. ",
+        "startMs": 4900,
+        "endMs": 6420
+      },
+      {
+        "text": "Namun ",
+        "startMs": 6420,
+        "endMs": 6840
+      },
+      {
+        "text": "ada ",
+        "startMs": 6840,
+        "endMs": 7040,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "satu ",
+        "startMs": 7040,
+        "endMs": 7260
+      },
+      {
+        "text": "syarat: ",
+        "startMs": 7260,
+        "endMs": 8240
+      },
+      {
+        "text": "saat ",
+        "startMs": 8240,
+        "endMs": 8400
+      },
+      {
+        "text": "anak ",
+        "startMs": 8400,
+        "endMs": 8600
+      },
+      {
+        "text": "itu ",
+        "startMs": 8600,
+        "endMs": 8900
+      },
+      {
+        "text": "berusia ",
+        "startMs": 8900,
+        "endMs": 9320
+      },
+      {
+        "text": "enam ",
+        "startMs": 9320,
+        "endMs": 9460
+      },
+      {
+        "text": "belas ",
+        "startMs": 9460,
+        "endMs": 9600
+      },
+      {
+        "text": "tahun, ",
+        "startMs": 9600,
+        "endMs": 10640
+      },
+      {
+        "text": "ia ",
+        "startMs": 10640,
+        "endMs": 10740
+      },
+      {
+        "text": "harus ",
+        "startMs": 10740,
+        "endMs": 10940
+      },
+      {
+        "text": "diserahkan ",
+        "startMs": 10940,
+        "endMs": 11540
+      },
+      {
+        "text": "kepada ",
+        "startMs": 11540,
+        "endMs": 11700
+      },
+      {
+        "text": "Buto ",
+        "startMs": 11700,
+        "endMs": 12140
+      },
+      {
+        "text": "Ijo.",
+        "startMs": 12140,
+        "endMs": 12440
+      }
+    ]
+  },
+  "timun-mas-3": {
+    "narrationAudioKey": "timun_mas_3",
+    "segments": [
+      {
+        "text": "Dua ",
+        "startMs": 0,
+        "endMs": 420
+      },
+      {
+        "text": "minggu ",
+        "startMs": 420,
+        "endMs": 640
+      },
+      {
+        "text": "kemudian, ",
+        "startMs": 640,
+        "endMs": 1760
+      },
+      {
+        "text": "di ",
+        "startMs": 1760,
+        "endMs": 1860
+      },
+      {
+        "text": "antara ",
+        "startMs": 1860,
+        "endMs": 2080
+      },
+      {
+        "text": "tanaman ",
+        "startMs": 2080,
+        "endMs": 2440
+      },
+      {
+        "text": "hijau ",
+        "startMs": 2440,
+        "endMs": 2880
+      },
+      {
+        "text": "tumbuh ",
+        "startMs": 2880,
+        "endMs": 3240
+      },
+      {
+        "text": "sebutir ",
+        "startMs": 3240,
+        "endMs": 3660
+      },
+      {
+        "text": "mentimun ",
+        "startMs": 3660,
+        "endMs": 4040
+      },
+      {
+        "text": "besar ",
+        "startMs": 4040,
+        "endMs": 4320
+      },
+      {
+        "text": "berwarna ",
+        "startMs": 4320,
+        "endMs": 4880
+      },
+      {
+        "text": "emas ",
+        "startMs": 4880,
+        "endMs": 5140
+      },
+      {
+        "text": "berkilau. ",
+        "startMs": 5140,
+        "endMs": 6760,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "Saat ",
+        "startMs": 6760,
+        "endMs": 7220
+      },
+      {
+        "text": "dibelah ",
+        "startMs": 7220,
+        "endMs": 7480
+      },
+      {
+        "text": "dengan ",
+        "startMs": 7480,
+        "endMs": 7720
+      },
+      {
+        "text": "hati-hati, ",
+        "startMs": 7720,
+        "endMs": 8980
+      },
+      {
+        "text": "lahirlah ",
+        "startMs": 8980,
+        "endMs": 9380
+      },
+      {
+        "text": "bayi ",
+        "startMs": 9380,
+        "endMs": 9720
+      },
+      {
+        "text": "perempuan ",
+        "startMs": 9720,
+        "endMs": 9980
+      },
+      {
+        "text": "cantik ",
+        "startMs": 9980,
+        "endMs": 10360
+      },
+      {
+        "text": "yang ",
+        "startMs": 10360,
+        "endMs": 10520
+      },
+      {
+        "text": "diberi ",
+        "startMs": 10520,
+        "endMs": 10840
+      },
+      {
+        "text": "nama ",
+        "startMs": 10840,
+        "endMs": 11160
+      },
+      {
+        "text": "Timun ",
+        "startMs": 11160,
+        "endMs": 11420
+      },
+      {
+        "text": "Mas.",
+        "startMs": 11420,
+        "endMs": 11600
+      }
+    ]
+  },
+  "timun-mas-4": {
+    "narrationAudioKey": "timun_mas_4",
+    "segments": [
+      {
+        "text": "Timun ",
+        "startMs": 0,
+        "endMs": 520
+      },
+      {
+        "text": "Mas ",
+        "startMs": 520,
+        "endMs": 720
+      },
+      {
+        "text": "tumbuh ",
+        "startMs": 720,
+        "endMs": 1060
+      },
+      {
+        "text": "menjadi ",
+        "startMs": 1060,
+        "endMs": 1340
+      },
+      {
+        "text": "gadis ",
+        "startMs": 1340,
+        "endMs": 1650
+      },
+      {
+        "text": "yang ",
+        "startMs": 1650,
+        "endMs": 1960
+      },
+      {
+        "text": "cerdas ",
+        "startMs": 1960,
+        "endMs": 2360
+      },
+      {
+        "text": "dan ",
+        "startMs": 2360,
+        "endMs": 2620
+      },
+      {
+        "text": "penyayang. ",
+        "startMs": 2620,
+        "endMs": 4040
+      },
+      {
+        "text": "Ketika ",
+        "startMs": 4040,
+        "endMs": 4600
+      },
+      {
+        "text": "waktu ",
+        "startMs": 4600,
+        "endMs": 4880
+      },
+      {
+        "text": "perjanjian ",
+        "startMs": 4880,
+        "endMs": 5460
+      },
+      {
+        "text": "tiba, ",
+        "startMs": 5460,
+        "endMs": 6440
+      },
+      {
+        "text": "Mbok ",
+        "startMs": 6440,
+        "endMs": 6720
+      },
+      {
+        "text": "Srini ",
+        "startMs": 6720,
+        "endMs": 7000,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "meminta ",
+        "startMs": 7000,
+        "endMs": 7320
+      },
+      {
+        "text": "bantuan ",
+        "startMs": 7320,
+        "endMs": 7700
+      },
+      {
+        "text": "seorang ",
+        "startMs": 7700,
+        "endMs": 8020
+      },
+      {
+        "text": "pertapa ",
+        "startMs": 8020,
+        "endMs": 8280
+      },
+      {
+        "text": "bijak ",
+        "startMs": 8280,
+        "endMs": 8780
+      },
+      {
+        "text": "di ",
+        "startMs": 8780,
+        "endMs": 9030
+      },
+      {
+        "text": "gunung ",
+        "startMs": 9030,
+        "endMs": 9280
+      },
+      {
+        "text": "yang ",
+        "startMs": 9280,
+        "endMs": 9440
+      },
+      {
+        "text": "membekali ",
+        "startMs": 9440,
+        "endMs": 9920
+      },
+      {
+        "text": "Timun ",
+        "startMs": 9920,
+        "endMs": 10220
+      },
+      {
+        "text": "Mas ",
+        "startMs": 10220,
+        "endMs": 10420
+      },
+      {
+        "text": "empat ",
+        "startMs": 10420,
+        "endMs": 10780
+      },
+      {
+        "text": "bungkusan ",
+        "startMs": 10780,
+        "endMs": 11240
+      },
+      {
+        "text": "sakti.",
+        "startMs": 11240,
+        "endMs": 11740
+      }
+    ]
+  },
+  "timun-mas-5": {
+    "narrationAudioKey": "timun_mas_5",
+    "segments": [
+      {
+        "text": "Buto ",
+        "startMs": 0,
+        "endMs": 373
+      },
+      {
+        "text": "Ijo ",
+        "startMs": 373,
+        "endMs": 746
+      },
+      {
+        "text": "marah ",
+        "startMs": 746,
+        "endMs": 1120
+      },
+      {
+        "text": "besar ",
+        "startMs": 1120,
+        "endMs": 1280
+      },
+      {
+        "text": "dan ",
+        "startMs": 1280,
+        "endMs": 1520
+      },
+      {
+        "text": "mengejar ",
+        "startMs": 1520,
+        "endMs": 1900
+      },
+      {
+        "text": "Timun ",
+        "startMs": 1900,
+        "endMs": 2260
+      },
+      {
+        "text": "Mas ",
+        "startMs": 2260,
+        "endMs": 2480
+      },
+      {
+        "text": "masuk ",
+        "startMs": 2480,
+        "endMs": 2800
+      },
+      {
+        "text": "ke ",
+        "startMs": 2800,
+        "endMs": 2900
+      },
+      {
+        "text": "hutan. ",
+        "startMs": 2900,
+        "endMs": 4320
+      },
+      {
+        "text": "Timun ",
+        "startMs": 4320,
+        "endMs": 4880
+      },
+      {
+        "text": "Mas ",
+        "startMs": 4880,
+        "endMs": 5000
+      },
+      {
+        "text": "segera ",
+        "startMs": 5000,
+        "endMs": 5280
+      },
+      {
+        "text": "menaburkan ",
+        "startMs": 5280,
+        "endMs": 5760,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "bungkusan ",
+        "startMs": 5760,
+        "endMs": 6240
+      },
+      {
+        "text": "pertama ",
+        "startMs": 6240,
+        "endMs": 6600
+      },
+      {
+        "text": "berisi ",
+        "startMs": 6600,
+        "endMs": 6980
+      },
+      {
+        "text": "biji ",
+        "startMs": 6980,
+        "endMs": 7380
+      },
+      {
+        "text": "mentimun ",
+        "startMs": 7380,
+        "endMs": 7780
+      },
+      {
+        "text": "yang ",
+        "startMs": 7780,
+        "endMs": 7980
+      },
+      {
+        "text": "seketika ",
+        "startMs": 7980,
+        "endMs": 8380
+      },
+      {
+        "text": "tumbuh ",
+        "startMs": 8380,
+        "endMs": 8780
+      },
+      {
+        "text": "menjadi ",
+        "startMs": 8780,
+        "endMs": 9080
+      },
+      {
+        "text": "ladang ",
+        "startMs": 9080,
+        "endMs": 9500
+      },
+      {
+        "text": "sulur ",
+        "startMs": 9500,
+        "endMs": 9820
+      },
+      {
+        "text": "berduri ",
+        "startMs": 9820,
+        "endMs": 10180
+      },
+      {
+        "text": "lebat!",
+        "startMs": 10180,
+        "endMs": 10480
+      }
+    ]
+  },
+  "timun-mas-6": {
+    "narrationAudioKey": "timun_mas_6",
+    "segments": [
+      {
+        "text": "Raksasa ",
+        "startMs": 0,
+        "endMs": 580
+      },
+      {
+        "text": "itu ",
+        "startMs": 580,
+        "endMs": 900
+      },
+      {
+        "text": "berhasil ",
+        "startMs": 900,
+        "endMs": 1340
+      },
+      {
+        "text": "lolos ",
+        "startMs": 1340,
+        "endMs": 1740
+      },
+      {
+        "text": "dan ",
+        "startMs": 1740,
+        "endMs": 1940
+      },
+      {
+        "text": "berlari ",
+        "startMs": 1940,
+        "endMs": 2380
+      },
+      {
+        "text": "kian ",
+        "startMs": 2380,
+        "endMs": 2600
+      },
+      {
+        "text": "dekat. ",
+        "startMs": 2600,
+        "endMs": 3940
+      },
+      {
+        "text": "Timun ",
+        "startMs": 3940,
+        "endMs": 4340
+      },
+      {
+        "text": "Mas ",
+        "startMs": 4340,
+        "endMs": 4520
+      },
+      {
+        "text": "pun ",
+        "startMs": 4520,
+        "endMs": 4680
+      },
+      {
+        "text": "melemparkan ",
+        "startMs": 4680,
+        "endMs": 5160
+      },
+      {
+        "text": "bungkusan ",
+        "startMs": 5160,
+        "endMs": 5660
+      },
+      {
+        "text": "jarum ",
+        "startMs": 5660,
+        "endMs": 5960
+      },
+      {
+        "text": "yang ",
+        "startMs": 5960,
+        "endMs": 6120
+      },
+      {
+        "text": "berubah ",
+        "startMs": 6120,
+        "endMs": 6480,
+        "autoSfxKey": "sfx_wave"
+      },
+      {
+        "text": "menjadi ",
+        "startMs": 6480,
+        "endMs": 6780
+      },
+      {
+        "text": "hutan ",
+        "startMs": 6780,
+        "endMs": 7120
+      },
+      {
+        "text": "bambu ",
+        "startMs": 7120,
+        "endMs": 7420
+      },
+      {
+        "text": "tinggi ",
+        "startMs": 7420,
+        "endMs": 7720
+      },
+      {
+        "text": "menjulang, ",
+        "startMs": 7720,
+        "endMs": 8900
+      },
+      {
+        "text": "lalu ",
+        "startMs": 8900,
+        "endMs": 9040
+      },
+      {
+        "text": "menaburkan ",
+        "startMs": 9040,
+        "endMs": 9540
+      },
+      {
+        "text": "garam ",
+        "startMs": 9540,
+        "endMs": 9900
+      },
+      {
+        "text": "hingga ",
+        "startMs": 9900,
+        "endMs": 10180
+      },
+      {
+        "text": "tercipta ",
+        "startMs": 10180,
+        "endMs": 10620
+      },
+      {
+        "text": "lautan ",
+        "startMs": 10620,
+        "endMs": 10940
+      },
+      {
+        "text": "luas ",
+        "startMs": 10940,
+        "endMs": 11280
+      },
+      {
+        "text": "berombak ",
+        "startMs": 11280,
+        "endMs": 11640
+      },
+      {
+        "text": "kencang!",
+        "startMs": 11640,
+        "endMs": 12100
+      }
+    ]
+  },
+  "timun-mas-7": {
+    "narrationAudioKey": "timun_mas_7",
+    "segments": [
+      {
+        "text": "Buto ",
+        "startMs": 0,
+        "endMs": 540
+      },
+      {
+        "text": "Ijo ",
+        "startMs": 540,
+        "endMs": 800
+      },
+      {
+        "text": "masih ",
+        "startMs": 800,
+        "endMs": 1100
+      },
+      {
+        "text": "terus ",
+        "startMs": 1100,
+        "endMs": 1400
+      },
+      {
+        "text": "berenang ",
+        "startMs": 1400,
+        "endMs": 1720
+      },
+      {
+        "text": "mengejar. ",
+        "startMs": 1720,
+        "endMs": 3280
+      },
+      {
+        "text": "Dengan ",
+        "startMs": 3280,
+        "endMs": 3640
+      },
+      {
+        "text": "sisa ",
+        "startMs": 3640,
+        "endMs": 3960
+      },
+      {
+        "text": "keberaniannya, ",
+        "startMs": 3960,
+        "endMs": 5320
+      },
+      {
+        "text": "Timun ",
+        "startMs": 5320,
+        "endMs": 5540
+      },
+      {
+        "text": "Mas ",
+        "startMs": 5540,
+        "endMs": 5700
+      },
+      {
+        "text": "melemparkan ",
+        "startMs": 5700,
+        "endMs": 6160
+      },
+      {
+        "text": "bungkusan ",
+        "startMs": 6160,
+        "endMs": 6700
+      },
+      {
+        "text": "terakhir ",
+        "startMs": 6700,
+        "endMs": 7080
+      },
+      {
+        "text": "berisi ",
+        "startMs": 7080,
+        "endMs": 7380,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "terasi ",
+        "startMs": 7380,
+        "endMs": 7840
+      },
+      {
+        "text": "yang ",
+        "startMs": 7840,
+        "endMs": 7960
+      },
+      {
+        "text": "seketika ",
+        "startMs": 7960,
+        "endMs": 8260
+      },
+      {
+        "text": "berubah ",
+        "startMs": 8260,
+        "endMs": 8720
+      },
+      {
+        "text": "menjadi ",
+        "startMs": 8720,
+        "endMs": 9040
+      },
+      {
+        "text": "lautan ",
+        "startMs": 9040,
+        "endMs": 9440
+      },
+      {
+        "text": "lumpur ",
+        "startMs": 9440,
+        "endMs": 9780
+      },
+      {
+        "text": "panas ",
+        "startMs": 9780,
+        "endMs": 10080
+      },
+      {
+        "text": "menggelegak ",
+        "startMs": 10080,
+        "endMs": 10640
+      },
+      {
+        "text": "dan ",
+        "startMs": 10640,
+        "endMs": 10840
+      },
+      {
+        "text": "menghentikan ",
+        "startMs": 10840,
+        "endMs": 11360
+      },
+      {
+        "text": "langkah ",
+        "startMs": 11360,
+        "endMs": 11720
+      },
+      {
+        "text": "Buto ",
+        "startMs": 11720,
+        "endMs": 12060
+      },
+      {
+        "text": "Ijo.",
+        "startMs": 12060,
+        "endMs": 12380
+      }
+    ]
+  },
+  "timun-mas-8": {
+    "narrationAudioKey": "timun_mas_8",
+    "segments": [
+      {
+        "text": "Akhirnya ",
+        "startMs": 0,
+        "endMs": 700
+      },
+      {
+        "text": "Timun ",
+        "startMs": 700,
+        "endMs": 1000
+      },
+      {
+        "text": "Mas ",
+        "startMs": 1000,
+        "endMs": 1180
+      },
+      {
+        "text": "selamat ",
+        "startMs": 1180,
+        "endMs": 1420
+      },
+      {
+        "text": "dan ",
+        "startMs": 1420,
+        "endMs": 1680
+      },
+      {
+        "text": "berlari ",
+        "startMs": 1680,
+        "endMs": 2040
+      },
+      {
+        "text": "pulang ",
+        "startMs": 2040,
+        "endMs": 2320
+      },
+      {
+        "text": "memeluk ",
+        "startMs": 2320,
+        "endMs": 2680
+      },
+      {
+        "text": "Mbok ",
+        "startMs": 2680,
+        "endMs": 2920
+      },
+      {
+        "text": "Srini ",
+        "startMs": 2920,
+        "endMs": 3160
+      },
+      {
+        "text": "dengan ",
+        "startMs": 3160,
+        "endMs": 3540
+      },
+      {
+        "text": "penuh ",
+        "startMs": 3540,
+        "endMs": 3920
+      },
+      {
+        "text": "syukur. ",
+        "startMs": 3920,
+        "endMs": 5300
+      },
+      {
+        "text": "Sejak ",
+        "startMs": 5300,
+        "endMs": 5680,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "hari ",
+        "startMs": 5680,
+        "endMs": 5840
+      },
+      {
+        "text": "itu ",
+        "startMs": 5840,
+        "endMs": 6080
+      },
+      {
+        "text": "mereka ",
+        "startMs": 6080,
+        "endMs": 6240
+      },
+      {
+        "text": "hidup ",
+        "startMs": 6240,
+        "endMs": 6680
+      },
+      {
+        "text": "tenang, ",
+        "startMs": 6680,
+        "endMs": 7600
+      },
+      {
+        "text": "damai, ",
+        "startMs": 7600,
+        "endMs": 8000
+      },
+      {
+        "text": "dan ",
+        "startMs": 8000,
+        "endMs": 8680
+      },
+      {
+        "text": "berbahagia ",
+        "startMs": 8680,
+        "endMs": 9300
+      },
+      {
+        "text": "bersama ",
+        "startMs": 9300,
+        "endMs": 9760
+      },
+      {
+        "text": "seluruh ",
+        "startMs": 9760,
+        "endMs": 10160
+      },
+      {
+        "text": "warga ",
+        "startMs": 10160,
+        "endMs": 10460
+      },
+      {
+        "text": "desa.",
+        "startMs": 10460,
+        "endMs": 10940
+      }
+    ]
+  },
+  "sang-kancil-1": {
+    "narrationAudioKey": "sang_kancil_1",
+    "segments": [
+      {
+        "text": "Di ",
+        "startMs": 0,
+        "endMs": 320
+      },
+      {
+        "text": "tepi ",
+        "startMs": 320,
+        "endMs": 560
+      },
+      {
+        "text": "hutan ",
+        "startMs": 560,
+        "endMs": 820
+      },
+      {
+        "text": "rimba ",
+        "startMs": 820,
+        "endMs": 1100
+      },
+      {
+        "text": "yang ",
+        "startMs": 1100,
+        "endMs": 1260
+      },
+      {
+        "text": "sejuk, ",
+        "startMs": 1260,
+        "endMs": 2280
+      },
+      {
+        "text": "Si ",
+        "startMs": 2280,
+        "endMs": 2480
+      },
+      {
+        "text": "Kancil ",
+        "startMs": 2480,
+        "endMs": 2680
+      },
+      {
+        "text": "sedang ",
+        "startMs": 2680,
+        "endMs": 2940
+      },
+      {
+        "text": "berjalan ",
+        "startMs": 2940,
+        "endMs": 3320
+      },
+      {
+        "text": "santai ",
+        "startMs": 3320,
+        "endMs": 3820
+      },
+      {
+        "text": "mencari ",
+        "startMs": 3820,
+        "endMs": 4180
+      },
+      {
+        "text": "buah ",
+        "startMs": 4180,
+        "endMs": 4420
+      },
+      {
+        "text": "segar. ",
+        "startMs": 4420,
+        "endMs": 5920,
+        "autoSfxKey": "sfx_wave"
+      },
+      {
+        "text": "Di ",
+        "startMs": 5920,
+        "endMs": 6100
+      },
+      {
+        "text": "seberang ",
+        "startMs": 6100,
+        "endMs": 6420
+      },
+      {
+        "text": "sungai ",
+        "startMs": 6420,
+        "endMs": 6740
+      },
+      {
+        "text": "berair ",
+        "startMs": 6740,
+        "endMs": 7060
+      },
+      {
+        "text": "jernih ",
+        "startMs": 7060,
+        "endMs": 7540
+      },
+      {
+        "text": "terlihat ",
+        "startMs": 7540,
+        "endMs": 7940
+      },
+      {
+        "text": "pohon ",
+        "startMs": 7940,
+        "endMs": 8240
+      },
+      {
+        "text": "jambu ",
+        "startMs": 8240,
+        "endMs": 8620
+      },
+      {
+        "text": "air ",
+        "startMs": 8620,
+        "endMs": 8880
+      },
+      {
+        "text": "berbuah ",
+        "startMs": 8880,
+        "endMs": 9380
+      },
+      {
+        "text": "merah ",
+        "startMs": 9380,
+        "endMs": 9620
+      },
+      {
+        "text": "ranum.",
+        "startMs": 9620,
+        "endMs": 10000
+      }
+    ]
+  },
+  "sang-kancil-2": {
+    "narrationAudioKey": "sang_kancil_2",
+    "segments": [
+      {
+        "text": "Namun ",
+        "startMs": 0,
+        "endMs": 480
+      },
+      {
+        "text": "sungai ",
+        "startMs": 480,
+        "endMs": 800
+      },
+      {
+        "text": "itu ",
+        "startMs": 800,
+        "endMs": 1040
+      },
+      {
+        "text": "dijaga ",
+        "startMs": 1040,
+        "endMs": 1500
+      },
+      {
+        "text": "kawanan ",
+        "startMs": 1500,
+        "endMs": 1900
+      },
+      {
+        "text": "buaya ",
+        "startMs": 1900,
+        "endMs": 2200
+      },
+      {
+        "text": "besar ",
+        "startMs": 2200,
+        "endMs": 2440
+      },
+      {
+        "text": "yang ",
+        "startMs": 2440,
+        "endMs": 2720
+      },
+      {
+        "text": "sedang ",
+        "startMs": 2720,
+        "endMs": 3020
+      },
+      {
+        "text": "lapar. ",
+        "startMs": 3020,
+        "endMs": 4540
+      },
+      {
+        "text": "Si ",
+        "startMs": 4540,
+        "endMs": 4840
+      },
+      {
+        "text": "Kancil ",
+        "startMs": 4840,
+        "endMs": 5140
+      },
+      {
+        "text": "tidak ",
+        "startMs": 5140,
+        "endMs": 5360
+      },
+      {
+        "text": "panik; ",
+        "startMs": 5360,
+        "endMs": 6280,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "ia ",
+        "startMs": 6280,
+        "endMs": 6360
+      },
+      {
+        "text": "duduk ",
+        "startMs": 6360,
+        "endMs": 6600
+      },
+      {
+        "text": "tenang ",
+        "startMs": 6600,
+        "endMs": 6860
+      },
+      {
+        "text": "di ",
+        "startMs": 6860,
+        "endMs": 7020
+      },
+      {
+        "text": "atas ",
+        "startMs": 7020,
+        "endMs": 7240
+      },
+      {
+        "text": "batu ",
+        "startMs": 7240,
+        "endMs": 7600
+      },
+      {
+        "text": "sambil ",
+        "startMs": 7600,
+        "endMs": 7980
+      },
+      {
+        "text": "memikirkan ",
+        "startMs": 7980,
+        "endMs": 8500
+      },
+      {
+        "text": "cara ",
+        "startMs": 8500,
+        "endMs": 8660
+      },
+      {
+        "text": "terbaik ",
+        "startMs": 8660,
+        "endMs": 9160
+      },
+      {
+        "text": "untuk ",
+        "startMs": 9160,
+        "endMs": 9420
+      },
+      {
+        "text": "menyeberang.",
+        "startMs": 9420,
+        "endMs": 10020
+      }
+    ]
+  },
+  "sang-kancil-3": {
+    "narrationAudioKey": "sang_kancil_3",
+    "segments": [
+      {
+        "text": "Dengan ",
+        "startMs": 0,
+        "endMs": 440
+      },
+      {
+        "text": "suara ",
+        "startMs": 440,
+        "endMs": 700
+      },
+      {
+        "text": "lantang ",
+        "startMs": 700,
+        "endMs": 1040
+      },
+      {
+        "text": "dan ",
+        "startMs": 1040,
+        "endMs": 1240
+      },
+      {
+        "text": "ramah, ",
+        "startMs": 1240,
+        "endMs": 2280
+      },
+      {
+        "text": "Si ",
+        "startMs": 2280,
+        "endMs": 2533
+      },
+      {
+        "text": "Kancil ",
+        "startMs": 2533,
+        "endMs": 2786
+      },
+      {
+        "text": "berseru ",
+        "startMs": 2786,
+        "endMs": 3040
+      },
+      {
+        "text": "bahwa ",
+        "startMs": 3040,
+        "endMs": 3360
+      },
+      {
+        "text": "ia ",
+        "startMs": 3360,
+        "endMs": 3500
+      },
+      {
+        "text": "membawa ",
+        "startMs": 3500,
+        "endMs": 3780
+      },
+      {
+        "text": "pesan ",
+        "startMs": 3780,
+        "endMs": 4120
+      },
+      {
+        "text": "dari ",
+        "startMs": 4120,
+        "endMs": 4320
+      },
+      {
+        "text": "Raja ",
+        "startMs": 4320,
+        "endMs": 4590,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "Hutan ",
+        "startMs": 4590,
+        "endMs": 4860
+      },
+      {
+        "text": "untuk ",
+        "startMs": 4860,
+        "endMs": 5160
+      },
+      {
+        "text": "menghitung ",
+        "startMs": 5160,
+        "endMs": 5580
+      },
+      {
+        "text": "jumlah ",
+        "startMs": 5580,
+        "endMs": 5920
+      },
+      {
+        "text": "seluruh ",
+        "startMs": 5920,
+        "endMs": 6300
+      },
+      {
+        "text": "buaya ",
+        "startMs": 6300,
+        "endMs": 6700
+      },
+      {
+        "text": "agar ",
+        "startMs": 6700,
+        "endMs": 7020
+      },
+      {
+        "text": "pembagian ",
+        "startMs": 7020,
+        "endMs": 7460
+      },
+      {
+        "text": "daging ",
+        "startMs": 7460,
+        "endMs": 7840
+      },
+      {
+        "text": "pesta ",
+        "startMs": 7840,
+        "endMs": 8170
+      },
+      {
+        "text": "hutan ",
+        "startMs": 8170,
+        "endMs": 8500
+      },
+      {
+        "text": "merata.",
+        "startMs": 8500,
+        "endMs": 8860
+      }
+    ]
+  },
+  "sang-kancil-4": {
+    "narrationAudioKey": "sang_kancil_4",
+    "segments": [
+      {
+        "text": "Para ",
+        "startMs": 0,
+        "endMs": 400
+      },
+      {
+        "text": "buaya ",
+        "startMs": 400,
+        "endMs": 670
+      },
+      {
+        "text": "pun ",
+        "startMs": 670,
+        "endMs": 1000
+      },
+      {
+        "text": "berbaris ",
+        "startMs": 1000,
+        "endMs": 1300
+      },
+      {
+        "text": "rapi ",
+        "startMs": 1300,
+        "endMs": 1660
+      },
+      {
+        "text": "membentuk ",
+        "startMs": 1660,
+        "endMs": 2020
+      },
+      {
+        "text": "jembatan ",
+        "startMs": 2020,
+        "endMs": 2480
+      },
+      {
+        "text": "panjang ",
+        "startMs": 2480,
+        "endMs": 2860
+      },
+      {
+        "text": "dari ",
+        "startMs": 2860,
+        "endMs": 3160
+      },
+      {
+        "text": "tepi ",
+        "startMs": 3160,
+        "endMs": 3460
+      },
+      {
+        "text": "ke ",
+        "startMs": 3460,
+        "endMs": 3620
+      },
+      {
+        "text": "tepi ",
+        "startMs": 3620,
+        "endMs": 3820
+      },
+      {
+        "text": "sungai. ",
+        "startMs": 3820,
+        "endMs": 5320
+      },
+      {
+        "text": "Satu ",
+        "startMs": 5320,
+        "endMs": 5700,
+        "autoSfxKey": "sfx_wave"
+      },
+      {
+        "text": "per ",
+        "startMs": 5700,
+        "endMs": 5800
+      },
+      {
+        "text": "satu ",
+        "startMs": 5800,
+        "endMs": 6080
+      },
+      {
+        "text": "Si ",
+        "startMs": 6080,
+        "endMs": 6380
+      },
+      {
+        "text": "Kancil ",
+        "startMs": 6380,
+        "endMs": 6680
+      },
+      {
+        "text": "melompat ",
+        "startMs": 6680,
+        "endMs": 7020
+      },
+      {
+        "text": "lincah ",
+        "startMs": 7020,
+        "endMs": 7400
+      },
+      {
+        "text": "di ",
+        "startMs": 7400,
+        "endMs": 7580
+      },
+      {
+        "text": "atas ",
+        "startMs": 7580,
+        "endMs": 7760
+      },
+      {
+        "text": "punggung ",
+        "startMs": 7760,
+        "endMs": 8039
+      },
+      {
+        "text": "mereka ",
+        "startMs": 8039,
+        "endMs": 8280
+      },
+      {
+        "text": "sambil ",
+        "startMs": 8280,
+        "endMs": 8820
+      },
+      {
+        "text": "menghitung ",
+        "startMs": 8820,
+        "endMs": 9160
+      },
+      {
+        "text": "lantang.",
+        "startMs": 9160,
+        "endMs": 9680
+      }
+    ]
+  },
+  "sang-kancil-5": {
+    "narrationAudioKey": "sang_kancil_5",
+    "segments": [
+      {
+        "text": "Setibanya ",
+        "startMs": 0,
+        "endMs": 700
+      },
+      {
+        "text": "di ",
+        "startMs": 700,
+        "endMs": 820
+      },
+      {
+        "text": "seberang ",
+        "startMs": 820,
+        "endMs": 1140
+      },
+      {
+        "text": "dengan ",
+        "startMs": 1140,
+        "endMs": 1320
+      },
+      {
+        "text": "selamat, ",
+        "startMs": 1320,
+        "endMs": 2480
+      },
+      {
+        "text": "Si ",
+        "startMs": 2480,
+        "endMs": 2650
+      },
+      {
+        "text": "Kancil ",
+        "startMs": 2650,
+        "endMs": 2820
+      },
+      {
+        "text": "berterima ",
+        "startMs": 2820,
+        "endMs": 3160
+      },
+      {
+        "text": "kasih ",
+        "startMs": 3160,
+        "endMs": 3400
+      },
+      {
+        "text": "dengan ",
+        "startMs": 3400,
+        "endMs": 3680
+      },
+      {
+        "text": "sopan ",
+        "startMs": 3680,
+        "endMs": 4040
+      },
+      {
+        "text": "dan ",
+        "startMs": 4040,
+        "endMs": 4240
+      },
+      {
+        "text": "mengingatkan ",
+        "startMs": 4240,
+        "endMs": 4800,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "para ",
+        "startMs": 4800,
+        "endMs": 4980
+      },
+      {
+        "text": "buaya ",
+        "startMs": 4980,
+        "endMs": 5280
+      },
+      {
+        "text": "agar ",
+        "startMs": 5280,
+        "endMs": 5720
+      },
+      {
+        "text": "selalu ",
+        "startMs": 5720,
+        "endMs": 6040
+      },
+      {
+        "text": "berpikir ",
+        "startMs": 6040,
+        "endMs": 6440
+      },
+      {
+        "text": "cermat ",
+        "startMs": 6440,
+        "endMs": 6800
+      },
+      {
+        "text": "serta ",
+        "startMs": 6800,
+        "endMs": 7140
+      },
+      {
+        "text": "tidak ",
+        "startMs": 7140,
+        "endMs": 7340
+      },
+      {
+        "text": "mudah ",
+        "startMs": 7340,
+        "endMs": 7620
+      },
+      {
+        "text": "terbujuk ",
+        "startMs": 7620,
+        "endMs": 8140
+      },
+      {
+        "text": "janji ",
+        "startMs": 8140,
+        "endMs": 8560
+      },
+      {
+        "text": "manis.",
+        "startMs": 8560,
+        "endMs": 8980
+      }
+    ]
+  },
+  "danau-toba-1": {
+    "narrationAudioKey": "danau_toba_1",
+    "segments": [
+      {
+        "text": "Di ",
+        "startMs": 0,
+        "endMs": 406
+      },
+      {
+        "text": "lembah ",
+        "startMs": 406,
+        "endMs": 813
+      },
+      {
+        "text": "hijau ",
+        "startMs": 813,
+        "endMs": 1220
+      },
+      {
+        "text": "yang ",
+        "startMs": 1220,
+        "endMs": 1360
+      },
+      {
+        "text": "subur ",
+        "startMs": 1360,
+        "endMs": 1820
+      },
+      {
+        "text": "di ",
+        "startMs": 1820,
+        "endMs": 1960
+      },
+      {
+        "text": "Sumatera ",
+        "startMs": 1960,
+        "endMs": 2420
+      },
+      {
+        "text": "Utara, ",
+        "startMs": 2420,
+        "endMs": 3780
+      },
+      {
+        "text": "seorang ",
+        "startMs": 3780,
+        "endMs": 4019
+      },
+      {
+        "text": "petani ",
+        "startMs": 4019,
+        "endMs": 4460
+      },
+      {
+        "text": "muda ",
+        "startMs": 4460,
+        "endMs": 4900
+      },
+      {
+        "text": "bernama ",
+        "startMs": 4900,
+        "endMs": 5280,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "Toba ",
+        "startMs": 5280,
+        "endMs": 5780
+      },
+      {
+        "text": "memancing ",
+        "startMs": 5780,
+        "endMs": 6230
+      },
+      {
+        "text": "seekor ",
+        "startMs": 6230,
+        "endMs": 6680
+      },
+      {
+        "text": "ikan ",
+        "startMs": 6680,
+        "endMs": 7130
+      },
+      {
+        "text": "mas ",
+        "startMs": 7130,
+        "endMs": 7580
+      },
+      {
+        "text": "besar ",
+        "startMs": 7580,
+        "endMs": 7980
+      },
+      {
+        "text": "bersisik ",
+        "startMs": 7980,
+        "endMs": 8670
+      },
+      {
+        "text": "keemasan ",
+        "startMs": 8670,
+        "endMs": 9360
+      },
+      {
+        "text": "yang ",
+        "startMs": 9360,
+        "endMs": 9520
+      },
+      {
+        "text": "berkilau ",
+        "startMs": 9520,
+        "endMs": 10180
+      },
+      {
+        "text": "indah.",
+        "startMs": 10180,
+        "endMs": 10640
+      }
+    ]
+  },
+  "danau-toba-2": {
+    "narrationAudioKey": "danau_toba_2",
+    "segments": [
+      {
+        "text": "Betapa ",
+        "startMs": 0,
+        "endMs": 700
+      },
+      {
+        "text": "terkejutnya ",
+        "startMs": 700,
+        "endMs": 1420
+      },
+      {
+        "text": "Toba ",
+        "startMs": 1420,
+        "endMs": 1840
+      },
+      {
+        "text": "ketika ",
+        "startMs": 1840,
+        "endMs": 2300
+      },
+      {
+        "text": "ikan ",
+        "startMs": 2300,
+        "endMs": 2700
+      },
+      {
+        "text": "mas ",
+        "startMs": 2700,
+        "endMs": 2860
+      },
+      {
+        "text": "itu ",
+        "startMs": 2860,
+        "endMs": 3240
+      },
+      {
+        "text": "berbicara ",
+        "startMs": 3240,
+        "endMs": 3880
+      },
+      {
+        "text": "dan ",
+        "startMs": 3880,
+        "endMs": 4240
+      },
+      {
+        "text": "berubah ",
+        "startMs": 4240,
+        "endMs": 4760
+      },
+      {
+        "text": "menjadi ",
+        "startMs": 4760,
+        "endMs": 5240
+      },
+      {
+        "text": "seorang ",
+        "startMs": 5240,
+        "endMs": 5880
+      },
+      {
+        "text": "putri ",
+        "startMs": 5880,
+        "endMs": 6340
+      },
+      {
+        "text": "jelita. ",
+        "startMs": 6340,
+        "endMs": 8020
+      },
+      {
+        "text": "Ia ",
+        "startMs": 8020,
+        "endMs": 8440
+      },
+      {
+        "text": "bersedia ",
+        "startMs": 8440,
+        "endMs": 8760,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "menjadi ",
+        "startMs": 8760,
+        "endMs": 9300
+      },
+      {
+        "text": "istri ",
+        "startMs": 9300,
+        "endMs": 9740
+      },
+      {
+        "text": "Toba ",
+        "startMs": 9740,
+        "endMs": 10140
+      },
+      {
+        "text": "dengan ",
+        "startMs": 10140,
+        "endMs": 10480
+      },
+      {
+        "text": "satu ",
+        "startMs": 10480,
+        "endMs": 10920
+      },
+      {
+        "text": "syarat: ",
+        "startMs": 10920,
+        "endMs": 11980
+      },
+      {
+        "text": "rahasia ",
+        "startMs": 11980,
+        "endMs": 12420
+      },
+      {
+        "text": "asal-usulnya ",
+        "startMs": 12420,
+        "endMs": 13380
+      },
+      {
+        "text": "tidak ",
+        "startMs": 13380,
+        "endMs": 13720
+      },
+      {
+        "text": "boleh ",
+        "startMs": 13720,
+        "endMs": 14040
+      },
+      {
+        "text": "diceritakan ",
+        "startMs": 14040,
+        "endMs": 14800
+      },
+      {
+        "text": "kepada ",
+        "startMs": 14800,
+        "endMs": 15320
+      },
+      {
+        "text": "siapa ",
+        "startMs": 15320,
+        "endMs": 15800
+      },
+      {
+        "text": "pun.",
+        "startMs": 15800,
+        "endMs": 16280
+      }
+    ]
+  },
+  "danau-toba-3": {
+    "narrationAudioKey": "danau_toba_3",
+    "segments": [
+      {
+        "text": "Mereka ",
+        "startMs": 0,
+        "endMs": 640
+      },
+      {
+        "text": "hidup ",
+        "startMs": 640,
+        "endMs": 1140
+      },
+      {
+        "text": "bahagia ",
+        "startMs": 1140,
+        "endMs": 1680
+      },
+      {
+        "text": "dan ",
+        "startMs": 1680,
+        "endMs": 1880
+      },
+      {
+        "text": "dikaruniai ",
+        "startMs": 1880,
+        "endMs": 2760
+      },
+      {
+        "text": "seorang ",
+        "startMs": 2760,
+        "endMs": 3180
+      },
+      {
+        "text": "putra ",
+        "startMs": 3180,
+        "endMs": 3640
+      },
+      {
+        "text": "lincah ",
+        "startMs": 3640,
+        "endMs": 4100
+      },
+      {
+        "text": "bernama ",
+        "startMs": 4100,
+        "endMs": 4700
+      },
+      {
+        "text": "Samosir. ",
+        "startMs": 4700,
+        "endMs": 6680
+      },
+      {
+        "text": "Suatu ",
+        "startMs": 6680,
+        "endMs": 7160
+      },
+      {
+        "text": "siang ",
+        "startMs": 7160,
+        "endMs": 7520
+      },
+      {
+        "text": "Samosir ",
+        "startMs": 7520,
+        "endMs": 8100,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "diminta ",
+        "startMs": 8100,
+        "endMs": 8880
+      },
+      {
+        "text": "ibunya ",
+        "startMs": 8880,
+        "endMs": 9360
+      },
+      {
+        "text": "mengantar ",
+        "startMs": 9360,
+        "endMs": 9860
+      },
+      {
+        "text": "bekal ",
+        "startMs": 9860,
+        "endMs": 10260
+      },
+      {
+        "text": "makanan ",
+        "startMs": 10260,
+        "endMs": 10760
+      },
+      {
+        "text": "untuk ",
+        "startMs": 10760,
+        "endMs": 11260
+      },
+      {
+        "text": "ayahnya ",
+        "startMs": 11260,
+        "endMs": 11900
+      },
+      {
+        "text": "yang ",
+        "startMs": 11900,
+        "endMs": 12140
+      },
+      {
+        "text": "sedang ",
+        "startMs": 12140,
+        "endMs": 12500
+      },
+      {
+        "text": "bekerja ",
+        "startMs": 12500,
+        "endMs": 13000
+      },
+      {
+        "text": "di ",
+        "startMs": 13000,
+        "endMs": 13300
+      },
+      {
+        "text": "ladang.",
+        "startMs": 13300,
+        "endMs": 13780
+      }
+    ]
+  },
+  "danau-toba-4": {
+    "narrationAudioKey": "danau_toba_4",
+    "segments": [
+      {
+        "text": "Di ",
+        "startMs": 0,
+        "endMs": 360
+      },
+      {
+        "text": "tengah ",
+        "startMs": 360,
+        "endMs": 700
+      },
+      {
+        "text": "perjalanan ",
+        "startMs": 700,
+        "endMs": 1360
+      },
+      {
+        "text": "Samosir ",
+        "startMs": 1360,
+        "endMs": 1940
+      },
+      {
+        "text": "merasa ",
+        "startMs": 1940,
+        "endMs": 2380
+      },
+      {
+        "text": "sangat ",
+        "startMs": 2380,
+        "endMs": 2840
+      },
+      {
+        "text": "lapar ",
+        "startMs": 2840,
+        "endMs": 3380
+      },
+      {
+        "text": "dan ",
+        "startMs": 3380,
+        "endMs": 3700
+      },
+      {
+        "text": "memakan ",
+        "startMs": 3700,
+        "endMs": 4220
+      },
+      {
+        "text": "sebagian ",
+        "startMs": 4220,
+        "endMs": 4900
+      },
+      {
+        "text": "bekal ",
+        "startMs": 4900,
+        "endMs": 5440
+      },
+      {
+        "text": "itu. ",
+        "startMs": 5440,
+        "endMs": 6880
+      },
+      {
+        "text": "Ketika ",
+        "startMs": 6880,
+        "endMs": 7380
+      },
+      {
+        "text": "tiba ",
+        "startMs": 7380,
+        "endMs": 7740
+      },
+      {
+        "text": "di ",
+        "startMs": 7740,
+        "endMs": 7940
+      },
+      {
+        "text": "ladang, ",
+        "startMs": 7940,
+        "endMs": 9020
+      },
+      {
+        "text": "Toba ",
+        "startMs": 9020,
+        "endMs": 9320
+      },
+      {
+        "text": "yang ",
+        "startMs": 9320,
+        "endMs": 9520
+      },
+      {
+        "text": "kelelahan ",
+        "startMs": 9520,
+        "endMs": 10020
+      },
+      {
+        "text": "kehilangan ",
+        "startMs": 10020,
+        "endMs": 10460
+      },
+      {
+        "text": "kesabaran ",
+        "startMs": 10460,
+        "endMs": 11140
+      },
+      {
+        "text": "dan ",
+        "startMs": 11140,
+        "endMs": 11480
+      },
+      {
+        "text": "melanggar ",
+        "startMs": 11480,
+        "endMs": 11960
+      },
+      {
+        "text": "janjinya ",
+        "startMs": 11960,
+        "endMs": 12780
+      },
+      {
+        "text": "di ",
+        "startMs": 12780,
+        "endMs": 13160
+      },
+      {
+        "text": "hadapan ",
+        "startMs": 13160,
+        "endMs": 13540
+      },
+      {
+        "text": "Samosir.",
+        "startMs": 13540,
+        "endMs": 14440
+      }
+    ]
+  },
+  "danau-toba-5": {
+    "narrationAudioKey": "danau_toba_5",
+    "segments": [
+      {
+        "text": "Samosir ",
+        "startMs": 0,
+        "endMs": 920
+      },
+      {
+        "text": "berlari ",
+        "startMs": 920,
+        "endMs": 1360
+      },
+      {
+        "text": "pulang ",
+        "startMs": 1360,
+        "endMs": 1980
+      },
+      {
+        "text": "sambil ",
+        "startMs": 1980,
+        "endMs": 2300
+      },
+      {
+        "text": "menangis ",
+        "startMs": 2300,
+        "endMs": 3020
+      },
+      {
+        "text": "mengadukan ",
+        "startMs": 3020,
+        "endMs": 3640
+      },
+      {
+        "text": "ucapan ",
+        "startMs": 3640,
+        "endMs": 4460
+      },
+      {
+        "text": "ayahnya. ",
+        "startMs": 4460,
+        "endMs": 6140
+      },
+      {
+        "text": "Sang ",
+        "startMs": 6140,
+        "endMs": 6620
+      },
+      {
+        "text": "ibu ",
+        "startMs": 6620,
+        "endMs": 7020
+      },
+      {
+        "text": "sangat ",
+        "startMs": 7020,
+        "endMs": 7440
+      },
+      {
+        "text": "bersedih ",
+        "startMs": 7440,
+        "endMs": 7960
+      },
+      {
+        "text": "karena ",
+        "startMs": 7960,
+        "endMs": 8360
+      },
+      {
+        "text": "janji ",
+        "startMs": 8360,
+        "endMs": 8900,
+        "autoSfxKey": "sfx_wave"
+      },
+      {
+        "text": "suci ",
+        "startMs": 8900,
+        "endMs": 9300
+      },
+      {
+        "text": "telah ",
+        "startMs": 9300,
+        "endMs": 9640
+      },
+      {
+        "text": "diingkari, ",
+        "startMs": 9640,
+        "endMs": 11060
+      },
+      {
+        "text": "lalu ",
+        "startMs": 11060,
+        "endMs": 11340
+      },
+      {
+        "text": "meminta ",
+        "startMs": 11340,
+        "endMs": 11760
+      },
+      {
+        "text": "Samosir ",
+        "startMs": 11760,
+        "endMs": 12420
+      },
+      {
+        "text": "segera ",
+        "startMs": 12420,
+        "endMs": 12820
+      },
+      {
+        "text": "naik ",
+        "startMs": 12820,
+        "endMs": 13240
+      },
+      {
+        "text": "ke ",
+        "startMs": 13240,
+        "endMs": 13566
+      },
+      {
+        "text": "puncak ",
+        "startMs": 13566,
+        "endMs": 13893
+      },
+      {
+        "text": "bukit ",
+        "startMs": 13893,
+        "endMs": 14220
+      },
+      {
+        "text": "tertinggi.",
+        "startMs": 14220,
+        "endMs": 14920
+      }
+    ]
+  },
+  "danau-toba-6": {
+    "narrationAudioKey": "danau_toba_6",
+    "segments": [
+      {
+        "text": "Hujan ",
+        "startMs": 0,
+        "endMs": 580
+      },
+      {
+        "text": "deras ",
+        "startMs": 580,
+        "endMs": 993
+      },
+      {
+        "text": "turun ",
+        "startMs": 993,
+        "endMs": 1406
+      },
+      {
+        "text": "menggenangi ",
+        "startMs": 1406,
+        "endMs": 1820
+      },
+      {
+        "text": "seluruh ",
+        "startMs": 1820,
+        "endMs": 2340
+      },
+      {
+        "text": "lembah ",
+        "startMs": 2340,
+        "endMs": 2640
+      },
+      {
+        "text": "hingga ",
+        "startMs": 2640,
+        "endMs": 3320
+      },
+      {
+        "text": "terbentuk ",
+        "startMs": 3320,
+        "endMs": 3880
+      },
+      {
+        "text": "danau ",
+        "startMs": 3880,
+        "endMs": 4300
+      },
+      {
+        "text": "luas ",
+        "startMs": 4300,
+        "endMs": 4660
+      },
+      {
+        "text": "yang ",
+        "startMs": 4660,
+        "endMs": 4840
+      },
+      {
+        "text": "kini ",
+        "startMs": 4840,
+        "endMs": 5180
+      },
+      {
+        "text": "dikenal ",
+        "startMs": 5180,
+        "endMs": 5820
+      },
+      {
+        "text": "sebagai ",
+        "startMs": 5820,
+        "endMs": 6220,
+        "autoSfxKey": "sfx_wave"
+      },
+      {
+        "text": "Danau ",
+        "startMs": 6220,
+        "endMs": 6640
+      },
+      {
+        "text": "Toba ",
+        "startMs": 6640,
+        "endMs": 7060
+      },
+      {
+        "text": "dengan ",
+        "startMs": 7060,
+        "endMs": 7480
+      },
+      {
+        "text": "Pulau ",
+        "startMs": 7480,
+        "endMs": 7940
+      },
+      {
+        "text": "Samosir ",
+        "startMs": 7940,
+        "endMs": 8540
+      },
+      {
+        "text": "di ",
+        "startMs": 8540,
+        "endMs": 8700
+      },
+      {
+        "text": "tengahnya—pengingat ",
+        "startMs": 8700,
+        "endMs": 10380
+      },
+      {
+        "text": "untuk ",
+        "startMs": 10380,
+        "endMs": 10660
+      },
+      {
+        "text": "selalu ",
+        "startMs": 10660,
+        "endMs": 11200
+      },
+      {
+        "text": "menjaga ",
+        "startMs": 11200,
+        "endMs": 11600
+      },
+      {
+        "text": "janji ",
+        "startMs": 11600,
+        "endMs": 12160
+      },
+      {
+        "text": "dan ",
+        "startMs": 12160,
+        "endMs": 12520
+      },
+      {
+        "text": "kesabaran.",
+        "startMs": 12520,
+        "endMs": 13280
+      }
+    ]
+  },
+  "bawang-merah-1": {
+    "narrationAudioKey": "bawang_merah_1",
+    "segments": [
+      {
+        "text": "Bawang ",
+        "startMs": 0,
+        "endMs": 600
+      },
+      {
+        "text": "Putih ",
+        "startMs": 600,
+        "endMs": 1020
+      },
+      {
+        "text": "adalah ",
+        "startMs": 1020,
+        "endMs": 1440
+      },
+      {
+        "text": "gadis ",
+        "startMs": 1440,
+        "endMs": 1990
+      },
+      {
+        "text": "rajin ",
+        "startMs": 1990,
+        "endMs": 2540
+      },
+      {
+        "text": "dan ",
+        "startMs": 2540,
+        "endMs": 2700
+      },
+      {
+        "text": "lembut ",
+        "startMs": 2700,
+        "endMs": 3060
+      },
+      {
+        "text": "tutur ",
+        "startMs": 3060,
+        "endMs": 3380
+      },
+      {
+        "text": "katanya ",
+        "startMs": 3380,
+        "endMs": 3880
+      },
+      {
+        "text": "yang ",
+        "startMs": 3880,
+        "endMs": 4180
+      },
+      {
+        "text": "tinggal ",
+        "startMs": 4180,
+        "endMs": 4600
+      },
+      {
+        "text": "bersama ",
+        "startMs": 4600,
+        "endMs": 5120
+      },
+      {
+        "text": "ibu ",
+        "startMs": 5120,
+        "endMs": 5500
+      },
+      {
+        "text": "tiri ",
+        "startMs": 5500,
+        "endMs": 5860
+      },
+      {
+        "text": "serta ",
+        "startMs": 5860,
+        "endMs": 6240
+      },
+      {
+        "text": "saudara ",
+        "startMs": 6240,
+        "endMs": 6720
+      },
+      {
+        "text": "tirinya, ",
+        "startMs": 6720,
+        "endMs": 8039
+      },
+      {
+        "text": "Bawang ",
+        "startMs": 8039,
+        "endMs": 8300
+      },
+      {
+        "text": "Merah, ",
+        "startMs": 8300,
+        "endMs": 8820
+      },
+      {
+        "text": "di ",
+        "startMs": 8820,
+        "endMs": 9360
+      },
+      {
+        "text": "sebuah ",
+        "startMs": 9360,
+        "endMs": 9780
+      },
+      {
+        "text": "desa ",
+        "startMs": 9780,
+        "endMs": 10200
+      },
+      {
+        "text": "yang ",
+        "startMs": 10200,
+        "endMs": 10380
+      },
+      {
+        "text": "asri ",
+        "startMs": 10380,
+        "endMs": 10900
+      },
+      {
+        "text": "di ",
+        "startMs": 10900,
+        "endMs": 11190
+      },
+      {
+        "text": "Riau.",
+        "startMs": 11190,
+        "endMs": 11480
+      }
+    ]
+  },
+  "bawang-merah-2": {
+    "narrationAudioKey": "bawang_merah_2",
+    "segments": [
+      {
+        "text": "Suatu ",
+        "startMs": 0,
+        "endMs": 700
+      },
+      {
+        "text": "hari ",
+        "startMs": 700,
+        "endMs": 1060
+      },
+      {
+        "text": "kain ",
+        "startMs": 1060,
+        "endMs": 1440
+      },
+      {
+        "text": "kesayangan ",
+        "startMs": 1440,
+        "endMs": 2040
+      },
+      {
+        "text": "ibu ",
+        "startMs": 2040,
+        "endMs": 2480
+      },
+      {
+        "text": "tirinya ",
+        "startMs": 2480,
+        "endMs": 3080
+      },
+      {
+        "text": "hanyut ",
+        "startMs": 3080,
+        "endMs": 3660
+      },
+      {
+        "text": "terbawa ",
+        "startMs": 3660,
+        "endMs": 4180
+      },
+      {
+        "text": "arus ",
+        "startMs": 4180,
+        "endMs": 4700
+      },
+      {
+        "text": "sungai. ",
+        "startMs": 4700,
+        "endMs": 6320
+      },
+      {
+        "text": "Bawang ",
+        "startMs": 6320,
+        "endMs": 6800
+      },
+      {
+        "text": "Putih ",
+        "startMs": 6800,
+        "endMs": 7240
+      },
+      {
+        "text": "menyusuri ",
+        "startMs": 7240,
+        "endMs": 7860
+      },
+      {
+        "text": "tepi ",
+        "startMs": 7860,
+        "endMs": 8220,
+        "autoSfxKey": "sfx_wave"
+      },
+      {
+        "text": "sungai ",
+        "startMs": 8220,
+        "endMs": 8720
+      },
+      {
+        "text": "dengan ",
+        "startMs": 8720,
+        "endMs": 9040
+      },
+      {
+        "text": "sabar ",
+        "startMs": 9040,
+        "endMs": 9580
+      },
+      {
+        "text": "hingga ",
+        "startMs": 9580,
+        "endMs": 10140
+      },
+      {
+        "text": "bertemu ",
+        "startMs": 10140,
+        "endMs": 10580
+      },
+      {
+        "text": "seorang ",
+        "startMs": 10580,
+        "endMs": 11100
+      },
+      {
+        "text": "nenek ",
+        "startMs": 11100,
+        "endMs": 11480
+      },
+      {
+        "text": "baik ",
+        "startMs": 11480,
+        "endMs": 11760
+      },
+      {
+        "text": "hati ",
+        "startMs": 11760,
+        "endMs": 12320
+      },
+      {
+        "text": "yang ",
+        "startMs": 12320,
+        "endMs": 12560
+      },
+      {
+        "text": "menyimpan ",
+        "startMs": 12560,
+        "endMs": 13040
+      },
+      {
+        "text": "kain ",
+        "startMs": 13040,
+        "endMs": 13480
+      },
+      {
+        "text": "tersebut.",
+        "startMs": 13480,
+        "endMs": 14020
+      }
+    ]
+  },
+  "bawang-merah-3": {
+    "narrationAudioKey": "bawang_merah_3",
+    "segments": [
+      {
+        "text": "Selama ",
+        "startMs": 0,
+        "endMs": 740
+      },
+      {
+        "text": "seminggu ",
+        "startMs": 740,
+        "endMs": 1280
+      },
+      {
+        "text": "Bawang ",
+        "startMs": 1280,
+        "endMs": 1700
+      },
+      {
+        "text": "Putih ",
+        "startMs": 1700,
+        "endMs": 2100
+      },
+      {
+        "text": "membantu ",
+        "startMs": 2100,
+        "endMs": 2740
+      },
+      {
+        "text": "pekerjaan ",
+        "startMs": 2740,
+        "endMs": 3480
+      },
+      {
+        "text": "sang ",
+        "startMs": 3480,
+        "endMs": 3740
+      },
+      {
+        "text": "nenek ",
+        "startMs": 3740,
+        "endMs": 4300
+      },
+      {
+        "text": "dengan ",
+        "startMs": 4300,
+        "endMs": 4740
+      },
+      {
+        "text": "tulus ",
+        "startMs": 4740,
+        "endMs": 5200
+      },
+      {
+        "text": "tanpa ",
+        "startMs": 5200,
+        "endMs": 5720
+      },
+      {
+        "text": "mengeluh. ",
+        "startMs": 5720,
+        "endMs": 7400,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "Sebelum ",
+        "startMs": 7400,
+        "endMs": 7900
+      },
+      {
+        "text": "pulang, ",
+        "startMs": 7900,
+        "endMs": 9060
+      },
+      {
+        "text": "nenek ",
+        "startMs": 9060,
+        "endMs": 9320
+      },
+      {
+        "text": "memberinya ",
+        "startMs": 9320,
+        "endMs": 9840
+      },
+      {
+        "text": "hadiah ",
+        "startMs": 9840,
+        "endMs": 10360
+      },
+      {
+        "text": "sebuah ",
+        "startMs": 10360,
+        "endMs": 10900
+      },
+      {
+        "text": "labu ",
+        "startMs": 10900,
+        "endMs": 11260
+      },
+      {
+        "text": "kecil ",
+        "startMs": 11260,
+        "endMs": 11620
+      },
+      {
+        "text": "berisi ",
+        "startMs": 11620,
+        "endMs": 12100
+      },
+      {
+        "text": "perhiasan ",
+        "startMs": 12100,
+        "endMs": 12840
+      },
+      {
+        "text": "berkilau.",
+        "startMs": 12840,
+        "endMs": 13600
+      }
+    ]
+  },
+  "bawang-merah-4": {
+    "narrationAudioKey": "bawang_merah_4",
+    "segments": [
+      {
+        "text": "Melihat ",
+        "startMs": 0,
+        "endMs": 640
+      },
+      {
+        "text": "hadiah ",
+        "startMs": 640,
+        "endMs": 1100
+      },
+      {
+        "text": "itu, ",
+        "startMs": 1100,
+        "endMs": 2080
+      },
+      {
+        "text": "Bawang ",
+        "startMs": 2080,
+        "endMs": 2540
+      },
+      {
+        "text": "Merah ",
+        "startMs": 2540,
+        "endMs": 2880
+      },
+      {
+        "text": "dan ",
+        "startMs": 2880,
+        "endMs": 3080
+      },
+      {
+        "text": "ibunya ",
+        "startMs": 3080,
+        "endMs": 3600
+      },
+      {
+        "text": "ingin ",
+        "startMs": 3600,
+        "endMs": 3960
+      },
+      {
+        "text": "mendapatkan ",
+        "startMs": 3960,
+        "endMs": 4680
+      },
+      {
+        "text": "hal ",
+        "startMs": 4680,
+        "endMs": 4940
+      },
+      {
+        "text": "serupa ",
+        "startMs": 4940,
+        "endMs": 5420
+      },
+      {
+        "text": "dengan ",
+        "startMs": 5420,
+        "endMs": 5900
+      },
+      {
+        "text": "cara ",
+        "startMs": 5900,
+        "endMs": 6220
+      },
+      {
+        "text": "berpura-pura ",
+        "startMs": 6220,
+        "endMs": 6980
+      },
+      {
+        "text": "baik ",
+        "startMs": 6980,
+        "endMs": 7340
+      },
+      {
+        "text": "dan ",
+        "startMs": 7340,
+        "endMs": 7760
+      },
+      {
+        "text": "memilih ",
+        "startMs": 7760,
+        "endMs": 8300
+      },
+      {
+        "text": "labu ",
+        "startMs": 8300,
+        "endMs": 8640
+      },
+      {
+        "text": "terbesar ",
+        "startMs": 8640,
+        "endMs": 9180
+      },
+      {
+        "text": "tanpa ",
+        "startMs": 9180,
+        "endMs": 9740
+      },
+      {
+        "text": "mau ",
+        "startMs": 9740,
+        "endMs": 10040
+      },
+      {
+        "text": "membantu ",
+        "startMs": 10040,
+        "endMs": 10600
+      },
+      {
+        "text": "pekerjaan ",
+        "startMs": 10600,
+        "endMs": 11400
+      },
+      {
+        "text": "sang ",
+        "startMs": 11400,
+        "endMs": 11720
+      },
+      {
+        "text": "nenek.",
+        "startMs": 11720,
+        "endMs": 12040
+      }
+    ]
+  },
+  "bawang-merah-5": {
+    "narrationAudioKey": "bawang_merah_5",
+    "segments": [
+      {
+        "text": "Ternyata ",
+        "startMs": 0,
+        "endMs": 720
+      },
+      {
+        "text": "labu ",
+        "startMs": 720,
+        "endMs": 1140
+      },
+      {
+        "text": "besar ",
+        "startMs": 1140,
+        "endMs": 1360
+      },
+      {
+        "text": "itu ",
+        "startMs": 1360,
+        "endMs": 1820
+      },
+      {
+        "text": "hanya ",
+        "startMs": 1820,
+        "endMs": 2280
+      },
+      {
+        "text": "berisi ",
+        "startMs": 2280,
+        "endMs": 2760
+      },
+      {
+        "text": "hewan-hewan ",
+        "startMs": 2760,
+        "endMs": 3420
+      },
+      {
+        "text": "hutan ",
+        "startMs": 3420,
+        "endMs": 3880
+      },
+      {
+        "text": "yang ",
+        "startMs": 3880,
+        "endMs": 4160
+      },
+      {
+        "text": "membuat ",
+        "startMs": 4160,
+        "endMs": 4600
+      },
+      {
+        "text": "mereka ",
+        "startMs": 4600,
+        "endMs": 4980
+      },
+      {
+        "text": "jera. ",
+        "startMs": 4980,
+        "endMs": 6080
+      },
+      {
+        "text": "Sejak ",
+        "startMs": 6080,
+        "endMs": 7180,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "hari ",
+        "startMs": 7180,
+        "endMs": 7380
+      },
+      {
+        "text": "itu ",
+        "startMs": 7380,
+        "endMs": 7740
+      },
+      {
+        "text": "mereka ",
+        "startMs": 7740,
+        "endMs": 8020
+      },
+      {
+        "text": "menyadari ",
+        "startMs": 8020,
+        "endMs": 8840
+      },
+      {
+        "text": "bahwa ",
+        "startMs": 8840,
+        "endMs": 9260
+      },
+      {
+        "text": "ketulusan ",
+        "startMs": 9260,
+        "endMs": 9860
+      },
+      {
+        "text": "dan ",
+        "startMs": 9860,
+        "endMs": 10140
+      },
+      {
+        "text": "kerendahan ",
+        "startMs": 10140,
+        "endMs": 10540
+      },
+      {
+        "text": "hati ",
+        "startMs": 10540,
+        "endMs": 11120
+      },
+      {
+        "text": "selalu ",
+        "startMs": 11120,
+        "endMs": 11800
+      },
+      {
+        "text": "mendatangkan ",
+        "startMs": 11800,
+        "endMs": 12620
+      },
+      {
+        "text": "berkah.",
+        "startMs": 12620,
+        "endMs": 12880
+      }
+    ]
+  },
+  "pesut-mahakam-1": {
+    "narrationAudioKey": "pesut_mahakam_1",
+    "segments": [
+      {
+        "text": "Di ",
+        "startMs": 0,
+        "endMs": 380
+      },
+      {
+        "text": "tepi ",
+        "startMs": 380,
+        "endMs": 760
+      },
+      {
+        "text": "Sungai ",
+        "startMs": 760,
+        "endMs": 1160
+      },
+      {
+        "text": "Mahakam, ",
+        "startMs": 1160,
+        "endMs": 2480
+      },
+      {
+        "text": "Kalimantan ",
+        "startMs": 2480,
+        "endMs": 3080
+      },
+      {
+        "text": "Timur, ",
+        "startMs": 3080,
+        "endMs": 4140
+      },
+      {
+        "text": "hiduplah ",
+        "startMs": 4140,
+        "endMs": 4600
+      },
+      {
+        "text": "sepasang ",
+        "startMs": 4600,
+        "endMs": 5120
+      },
+      {
+        "text": "kakak ",
+        "startMs": 5120,
+        "endMs": 5500
+      },
+      {
+        "text": "beradik ",
+        "startMs": 5500,
+        "endMs": 6060
+      },
+      {
+        "text": "yang ",
+        "startMs": 6060,
+        "endMs": 6360
+      },
+      {
+        "text": "ceria. ",
+        "startMs": 6360,
+        "endMs": 8100
+      },
+      {
+        "text": "Suatu ",
+        "startMs": 8100,
+        "endMs": 8620
+      },
+      {
+        "text": "hari ",
+        "startMs": 8620,
+        "endMs": 8980
+      },
+      {
+        "text": "sang ",
+        "startMs": 8980,
+        "endMs": 9260,
+        "autoSfxKey": "sfx_wave"
+      },
+      {
+        "text": "ayah ",
+        "startMs": 9260,
+        "endMs": 9640
+      },
+      {
+        "text": "berpesan ",
+        "startMs": 9640,
+        "endMs": 10160
+      },
+      {
+        "text": "agar ",
+        "startMs": 10160,
+        "endMs": 10600
+      },
+      {
+        "text": "mereka ",
+        "startMs": 10600,
+        "endMs": 10820
+      },
+      {
+        "text": "tidak ",
+        "startMs": 10820,
+        "endMs": 11440
+      },
+      {
+        "text": "menyentuh ",
+        "startMs": 11440,
+        "endMs": 11980
+      },
+      {
+        "text": "bubur ",
+        "startMs": 11980,
+        "endMs": 12380
+      },
+      {
+        "text": "panas ",
+        "startMs": 12380,
+        "endMs": 12900
+      },
+      {
+        "text": "yang ",
+        "startMs": 12900,
+        "endMs": 13220
+      },
+      {
+        "text": "baru ",
+        "startMs": 13220,
+        "endMs": 13560
+      },
+      {
+        "text": "dimasak ",
+        "startMs": 13560,
+        "endMs": 14300
+      },
+      {
+        "text": "sebelum ",
+        "startMs": 14300,
+        "endMs": 14880
+      },
+      {
+        "text": "dingin.",
+        "startMs": 14880,
+        "endMs": 15240
+      }
+    ]
+  },
+  "pesut-mahakam-2": {
+    "narrationAudioKey": "pesut_mahakam_2",
+    "segments": [
+      {
+        "text": "Karena ",
+        "startMs": 0,
+        "endMs": 600
+      },
+      {
+        "text": "tidak ",
+        "startMs": 600,
+        "endMs": 940
+      },
+      {
+        "text": "sabar ",
+        "startMs": 940,
+        "endMs": 1400
+      },
+      {
+        "text": "menahan ",
+        "startMs": 1400,
+        "endMs": 1740
+      },
+      {
+        "text": "lapar, ",
+        "startMs": 1740,
+        "endMs": 2900
+      },
+      {
+        "text": "kedua ",
+        "startMs": 2900,
+        "endMs": 3200
+      },
+      {
+        "text": "anak ",
+        "startMs": 3200,
+        "endMs": 3400
+      },
+      {
+        "text": "itu ",
+        "startMs": 3400,
+        "endMs": 3840
+      },
+      {
+        "text": "memakan ",
+        "startMs": 3840,
+        "endMs": 4300
+      },
+      {
+        "text": "bubur ",
+        "startMs": 4300,
+        "endMs": 4800
+      },
+      {
+        "text": "yang ",
+        "startMs": 4800,
+        "endMs": 5060
+      },
+      {
+        "text": "masih ",
+        "startMs": 5060,
+        "endMs": 5460
+      },
+      {
+        "text": "sangat ",
+        "startMs": 5460,
+        "endMs": 5920
+      },
+      {
+        "text": "panas. ",
+        "startMs": 5920,
+        "endMs": 7720
+      },
+      {
+        "text": "Mulut ",
+        "startMs": 7720,
+        "endMs": 8220
+      },
+      {
+        "text": "dan ",
+        "startMs": 8220,
+        "endMs": 8360
+      },
+      {
+        "text": "tubuh ",
+        "startMs": 8360,
+        "endMs": 8760
+      },
+      {
+        "text": "mereka ",
+        "startMs": 8760,
+        "endMs": 9060
+      },
+      {
+        "text": "terasa ",
+        "startMs": 9060,
+        "endMs": 9600
+      },
+      {
+        "text": "kepanasan ",
+        "startMs": 9600,
+        "endMs": 10240
+      },
+      {
+        "text": "hingga ",
+        "startMs": 10240,
+        "endMs": 10960
+      },
+      {
+        "text": "mereka ",
+        "startMs": 10960,
+        "endMs": 11340
+      },
+      {
+        "text": "berlari ",
+        "startMs": 11340,
+        "endMs": 12100
+      },
+      {
+        "text": "mencari ",
+        "startMs": 12100,
+        "endMs": 12660
+      },
+      {
+        "text": "air ",
+        "startMs": 12660,
+        "endMs": 13020
+      },
+      {
+        "text": "dingin.",
+        "startMs": 13020,
+        "endMs": 13680
+      }
+    ]
+  },
+  "pesut-mahakam-3": {
+    "narrationAudioKey": "pesut_mahakam_3",
+    "segments": [
+      {
+        "text": "Mereka ",
+        "startMs": 0,
+        "endMs": 640
+      },
+      {
+        "text": "langsung ",
+        "startMs": 640,
+        "endMs": 1140
+      },
+      {
+        "text": "melompat ",
+        "startMs": 1140,
+        "endMs": 1660
+      },
+      {
+        "text": "masuk ",
+        "startMs": 1660,
+        "endMs": 2100
+      },
+      {
+        "text": "ke ",
+        "startMs": 2100,
+        "endMs": 2340
+      },
+      {
+        "text": "dalam ",
+        "startMs": 2340,
+        "endMs": 2560
+      },
+      {
+        "text": "Sungai ",
+        "startMs": 2560,
+        "endMs": 3060
+      },
+      {
+        "text": "Mahakam ",
+        "startMs": 3060,
+        "endMs": 3720
+      },
+      {
+        "text": "yang ",
+        "startMs": 3720,
+        "endMs": 3880
+      },
+      {
+        "text": "sejuk. ",
+        "startMs": 3880,
+        "endMs": 5300
+      },
+      {
+        "text": "Keajaiban ",
+        "startMs": 5300,
+        "endMs": 5960
+      },
+      {
+        "text": "pun ",
+        "startMs": 5960,
+        "endMs": 6300
+      },
+      {
+        "text": "terjadi: ",
+        "startMs": 6300,
+        "endMs": 7660
+      },
+      {
+        "text": "tubuh ",
+        "startMs": 7660,
+        "endMs": 7940,
+        "autoSfxKey": "sfx_wave"
+      },
+      {
+        "text": "keduanya ",
+        "startMs": 7940,
+        "endMs": 8440
+      },
+      {
+        "text": "perlahan ",
+        "startMs": 8440,
+        "endMs": 8960
+      },
+      {
+        "text": "berubah ",
+        "startMs": 8960,
+        "endMs": 9400
+      },
+      {
+        "text": "menjadi ",
+        "startMs": 9400,
+        "endMs": 9780
+      },
+      {
+        "text": "ikan ",
+        "startMs": 9780,
+        "endMs": 10280
+      },
+      {
+        "text": "besar ",
+        "startMs": 10280,
+        "endMs": 10620
+      },
+      {
+        "text": "bersirip ",
+        "startMs": 10620,
+        "endMs": 11200
+      },
+      {
+        "text": "lembut ",
+        "startMs": 11200,
+        "endMs": 11560
+      },
+      {
+        "text": "yang ",
+        "startMs": 11560,
+        "endMs": 12000
+      },
+      {
+        "text": "menyemburkan ",
+        "startMs": 12000,
+        "endMs": 12580
+      },
+      {
+        "text": "air ",
+        "startMs": 12580,
+        "endMs": 13100
+      },
+      {
+        "text": "dari ",
+        "startMs": 13100,
+        "endMs": 13560
+      },
+      {
+        "text": "kepalanya.",
+        "startMs": 13560,
+        "endMs": 14180
+      }
+    ]
+  },
+  "pesut-mahakam-4": {
+    "narrationAudioKey": "pesut_mahakam_4",
+    "segments": [
+      {
+        "text": "Sejak ",
+        "startMs": 0,
+        "endMs": 640
+      },
+      {
+        "text": "saat ",
+        "startMs": 640,
+        "endMs": 900
+      },
+      {
+        "text": "itu ",
+        "startMs": 900,
+        "endMs": 1280
+      },
+      {
+        "text": "masyarakat ",
+        "startMs": 1280,
+        "endMs": 1960
+      },
+      {
+        "text": "mengenal ",
+        "startMs": 1960,
+        "endMs": 2380
+      },
+      {
+        "text": "satwa ",
+        "startMs": 2380,
+        "endMs": 2770
+      },
+      {
+        "text": "ramah ",
+        "startMs": 2770,
+        "endMs": 3160
+      },
+      {
+        "text": "tersebut ",
+        "startMs": 3160,
+        "endMs": 3620
+      },
+      {
+        "text": "sebagai ",
+        "startMs": 3620,
+        "endMs": 4100
+      },
+      {
+        "text": "Pesut ",
+        "startMs": 4100,
+        "endMs": 4560
+      },
+      {
+        "text": "Mahakam, ",
+        "startMs": 4560,
+        "endMs": 5880
+      },
+      {
+        "text": "pengingat ",
+        "startMs": 5880,
+        "endMs": 6320,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "agar ",
+        "startMs": 6320,
+        "endMs": 6680
+      },
+      {
+        "text": "kita ",
+        "startMs": 6680,
+        "endMs": 6980
+      },
+      {
+        "text": "selalu ",
+        "startMs": 6980,
+        "endMs": 7420
+      },
+      {
+        "text": "bersabar ",
+        "startMs": 7420,
+        "endMs": 8080
+      },
+      {
+        "text": "dan ",
+        "startMs": 8080,
+        "endMs": 8320
+      },
+      {
+        "text": "mematuhi ",
+        "startMs": 8320,
+        "endMs": 8940
+      },
+      {
+        "text": "nasihat ",
+        "startMs": 8940,
+        "endMs": 9400
+      },
+      {
+        "text": "baik ",
+        "startMs": 9400,
+        "endMs": 9820
+      },
+      {
+        "text": "dari ",
+        "startMs": 9820,
+        "endMs": 10280
+      },
+      {
+        "text": "orang ",
+        "startMs": 10280,
+        "endMs": 10680
+      },
+      {
+        "text": "tua.",
+        "startMs": 10680,
+        "endMs": 11060
+      }
+    ]
+  },
+  "nene-mallomo-1": {
+    "narrationAudioKey": "nene_mallomo_1",
+    "segments": [
+      {
+        "text": "Di ",
+        "startMs": 0,
+        "endMs": 360
+      },
+      {
+        "text": "Kerajaan ",
+        "startMs": 360,
+        "endMs": 800
+      },
+      {
+        "text": "Sidenreng, ",
+        "startMs": 800,
+        "endMs": 1880
+      },
+      {
+        "text": "Sulawesi ",
+        "startMs": 1880,
+        "endMs": 2260
+      },
+      {
+        "text": "Selatan, ",
+        "startMs": 2260,
+        "endMs": 3320
+      },
+      {
+        "text": "hidup ",
+        "startMs": 3320,
+        "endMs": 3520
+      },
+      {
+        "text": "seorang ",
+        "startMs": 3520,
+        "endMs": 3780
+      },
+      {
+        "text": "penasihat ",
+        "startMs": 3780,
+        "endMs": 4320
+      },
+      {
+        "text": "raja ",
+        "startMs": 4320,
+        "endMs": 4580
+      },
+      {
+        "text": "bernama ",
+        "startMs": 4580,
+        "endMs": 5000
+      },
+      {
+        "text": "Nene ",
+        "startMs": 5000,
+        "endMs": 5380
+      },
+      {
+        "text": "Mallomo ",
+        "startMs": 5380,
+        "endMs": 5760,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "yang ",
+        "startMs": 5760,
+        "endMs": 5900
+      },
+      {
+        "text": "terkenal ",
+        "startMs": 5900,
+        "endMs": 6260
+      },
+      {
+        "text": "sangat ",
+        "startMs": 6260,
+        "endMs": 6520
+      },
+      {
+        "text": "jujur, ",
+        "startMs": 6520,
+        "endMs": 7420
+      },
+      {
+        "text": "cerdas, ",
+        "startMs": 7420,
+        "endMs": 8380
+      },
+      {
+        "text": "dan ",
+        "startMs": 8380,
+        "endMs": 8580
+      },
+      {
+        "text": "mencintai ",
+        "startMs": 8580,
+        "endMs": 9020
+      },
+      {
+        "text": "keadilan ",
+        "startMs": 9020,
+        "endMs": 9460
+      },
+      {
+        "text": "bagi ",
+        "startMs": 9460,
+        "endMs": 9880
+      },
+      {
+        "text": "seluruh ",
+        "startMs": 9880,
+        "endMs": 10200
+      },
+      {
+        "text": "rakyat.",
+        "startMs": 10200,
+        "endMs": 10580
+      }
+    ]
+  },
+  "nene-mallomo-2": {
+    "narrationAudioKey": "nene_mallomo_2",
+    "segments": [
+      {
+        "text": "Suatu ",
+        "startMs": 0,
+        "endMs": 480
+      },
+      {
+        "text": "hari ",
+        "startMs": 480,
+        "endMs": 740
+      },
+      {
+        "text": "terjadi ",
+        "startMs": 740,
+        "endMs": 1100
+      },
+      {
+        "text": "perselisihan ",
+        "startMs": 1100,
+        "endMs": 1840
+      },
+      {
+        "text": "di ",
+        "startMs": 1840,
+        "endMs": 1920
+      },
+      {
+        "text": "desa ",
+        "startMs": 1920,
+        "endMs": 2420
+      },
+      {
+        "text": "karena ",
+        "startMs": 2420,
+        "endMs": 2600
+      },
+      {
+        "text": "ada ",
+        "startMs": 2600,
+        "endMs": 2820
+      },
+      {
+        "text": "warga ",
+        "startMs": 2820,
+        "endMs": 3140
+      },
+      {
+        "text": "yang ",
+        "startMs": 3140,
+        "endMs": 3300
+      },
+      {
+        "text": "mengambil ",
+        "startMs": 3300,
+        "endMs": 3720
+      },
+      {
+        "text": "alat ",
+        "startMs": 3720,
+        "endMs": 3960
+      },
+      {
+        "text": "bajak ",
+        "startMs": 3960,
+        "endMs": 4320
+      },
+      {
+        "text": "sawah ",
+        "startMs": 4320,
+        "endMs": 4580
+      },
+      {
+        "text": "milik ",
+        "startMs": 4580,
+        "endMs": 4900
+      },
+      {
+        "text": "tetangganya ",
+        "startMs": 4900,
+        "endMs": 5440
+      },
+      {
+        "text": "tanpa ",
+        "startMs": 5440,
+        "endMs": 5800
+      },
+      {
+        "text": "izin. ",
+        "startMs": 5800,
+        "endMs": 7300
+      },
+      {
+        "text": "Nene ",
+        "startMs": 7300,
+        "endMs": 7640
+      },
+      {
+        "text": "Mallomo ",
+        "startMs": 7640,
+        "endMs": 7980
+      },
+      {
+        "text": "menegaskan ",
+        "startMs": 7980,
+        "endMs": 8620
+      },
+      {
+        "text": "bahwa ",
+        "startMs": 8620,
+        "endMs": 8880
+      },
+      {
+        "text": "aturan ",
+        "startMs": 8880,
+        "endMs": 9160
+      },
+      {
+        "text": "berlaku ",
+        "startMs": 9160,
+        "endMs": 9540
+      },
+      {
+        "text": "sama ",
+        "startMs": 9540,
+        "endMs": 9880
+      },
+      {
+        "text": "bagi ",
+        "startMs": 9880,
+        "endMs": 10300
+      },
+      {
+        "text": "siapa ",
+        "startMs": 10300,
+        "endMs": 10610
+      },
+      {
+        "text": "saja ",
+        "startMs": 10610,
+        "endMs": 10920
+      },
+      {
+        "text": "tanpa ",
+        "startMs": 10920,
+        "endMs": 11340
+      },
+      {
+        "text": "pengecualian.",
+        "startMs": 11340,
+        "endMs": 12000
+      }
+    ]
+  },
+  "nene-mallomo-3": {
+    "narrationAudioKey": "nene_mallomo_3",
+    "segments": [
+      {
+        "text": "Ternyata ",
+        "startMs": 0,
+        "endMs": 580
+      },
+      {
+        "text": "pelaku ",
+        "startMs": 580,
+        "endMs": 940
+      },
+      {
+        "text": "pelanggaran ",
+        "startMs": 940,
+        "endMs": 1440
+      },
+      {
+        "text": "itu ",
+        "startMs": 1440,
+        "endMs": 1660
+      },
+      {
+        "text": "adalah ",
+        "startMs": 1660,
+        "endMs": 1960
+      },
+      {
+        "text": "putranya ",
+        "startMs": 1960,
+        "endMs": 2500
+      },
+      {
+        "text": "sendiri ",
+        "startMs": 2500,
+        "endMs": 2820
+      },
+      {
+        "text": "yang ",
+        "startMs": 2820,
+        "endMs": 3100
+      },
+      {
+        "text": "khilaf. ",
+        "startMs": 3100,
+        "endMs": 4520
+      },
+      {
+        "text": "Meski ",
+        "startMs": 4520,
+        "endMs": 4980
+      },
+      {
+        "text": "hatinya ",
+        "startMs": 4980,
+        "endMs": 5320
+      },
+      {
+        "text": "berat, ",
+        "startMs": 5320,
+        "endMs": 6260
+      },
+      {
+        "text": "Nene ",
+        "startMs": 6260,
+        "endMs": 6570,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "Mallomo ",
+        "startMs": 6570,
+        "endMs": 6880
+      },
+      {
+        "text": "tetap ",
+        "startMs": 6880,
+        "endMs": 7100
+      },
+      {
+        "text": "menjatuhkan ",
+        "startMs": 7100,
+        "endMs": 7680
+      },
+      {
+        "text": "sanksi ",
+        "startMs": 7680,
+        "endMs": 8080
+      },
+      {
+        "text": "yang ",
+        "startMs": 8080,
+        "endMs": 8220
+      },
+      {
+        "text": "adil ",
+        "startMs": 8220,
+        "endMs": 8600
+      },
+      {
+        "text": "demi ",
+        "startMs": 8600,
+        "endMs": 8800
+      },
+      {
+        "text": "menjaga ",
+        "startMs": 8800,
+        "endMs": 9180
+      },
+      {
+        "text": "kejujuran ",
+        "startMs": 9180,
+        "endMs": 9740
+      },
+      {
+        "text": "dan ",
+        "startMs": 9740,
+        "endMs": 9940
+      },
+      {
+        "text": "kepercayaan ",
+        "startMs": 9940,
+        "endMs": 10640
+      },
+      {
+        "text": "masyarakat.",
+        "startMs": 10640,
+        "endMs": 11260
+      }
+    ]
+  },
+  "nene-mallomo-4": {
+    "narrationAudioKey": "nene_mallomo_4",
+    "segments": [
+      {
+        "text": "Sikap ",
+        "startMs": 0,
+        "endMs": 540
+      },
+      {
+        "text": "tegas ",
+        "startMs": 540,
+        "endMs": 780
+      },
+      {
+        "text": "dan ",
+        "startMs": 780,
+        "endMs": 1060
+      },
+      {
+        "text": "jujur ",
+        "startMs": 1060,
+        "endMs": 1393
+      },
+      {
+        "text": "Nene ",
+        "startMs": 1393,
+        "endMs": 1726
+      },
+      {
+        "text": "Mallomo ",
+        "startMs": 1726,
+        "endMs": 2060
+      },
+      {
+        "text": "membuat ",
+        "startMs": 2060,
+        "endMs": 2400
+      },
+      {
+        "text": "negeri ",
+        "startMs": 2400,
+        "endMs": 2733
+      },
+      {
+        "text": "Sidenreng ",
+        "startMs": 2733,
+        "endMs": 3066
+      },
+      {
+        "text": "hidup ",
+        "startMs": 3066,
+        "endMs": 3400
+      },
+      {
+        "text": "rukun, ",
+        "startMs": 3400,
+        "endMs": 4360
+      },
+      {
+        "text": "aman, ",
+        "startMs": 4360,
+        "endMs": 4600
+      },
+      {
+        "text": "dan ",
+        "startMs": 4600,
+        "endMs": 5380,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "sejahtera. ",
+        "startMs": 5380,
+        "endMs": 7260
+      },
+      {
+        "text": "Namanya ",
+        "startMs": 7260,
+        "endMs": 7580
+      },
+      {
+        "text": "dikenang ",
+        "startMs": 7580,
+        "endMs": 7960
+      },
+      {
+        "text": "sepanjang ",
+        "startMs": 7960,
+        "endMs": 8400
+      },
+      {
+        "text": "masa ",
+        "startMs": 8400,
+        "endMs": 8740
+      },
+      {
+        "text": "sebagai ",
+        "startMs": 8740,
+        "endMs": 9180
+      },
+      {
+        "text": "teladan ",
+        "startMs": 9180,
+        "endMs": 9620
+      },
+      {
+        "text": "kejujuran ",
+        "startMs": 9620,
+        "endMs": 10180
+      },
+      {
+        "text": "dari ",
+        "startMs": 10180,
+        "endMs": 10460
+      },
+      {
+        "text": "Tanah ",
+        "startMs": 10460,
+        "endMs": 10740
+      },
+      {
+        "text": "Bugis.",
+        "startMs": 10740,
+        "endMs": 11200
+      }
+    ]
+  },
+  "cendrawasih-papua-1": {
+    "narrationAudioKey": "cendrawasih_papua_1",
+    "segments": [
+      {
+        "text": "Di ",
+        "startMs": 0,
+        "endMs": 380
+      },
+      {
+        "text": "pegunungan ",
+        "startMs": 380,
+        "endMs": 1000
+      },
+      {
+        "text": "hijau ",
+        "startMs": 1000,
+        "endMs": 1420
+      },
+      {
+        "text": "Tanah ",
+        "startMs": 1420,
+        "endMs": 1800
+      },
+      {
+        "text": "Papua ",
+        "startMs": 1800,
+        "endMs": 2240
+      },
+      {
+        "text": "yang ",
+        "startMs": 2240,
+        "endMs": 2460
+      },
+      {
+        "text": "sejuk, ",
+        "startMs": 2460,
+        "endMs": 3520
+      },
+      {
+        "text": "hiduplah ",
+        "startMs": 3520,
+        "endMs": 3960
+      },
+      {
+        "text": "seorang ",
+        "startMs": 3960,
+        "endMs": 4340
+      },
+      {
+        "text": "anak ",
+        "startMs": 4340,
+        "endMs": 4740
+      },
+      {
+        "text": "laki-laki ",
+        "startMs": 4740,
+        "endMs": 5380,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "berhati ",
+        "startMs": 5380,
+        "endMs": 5900
+      },
+      {
+        "text": "lembut ",
+        "startMs": 5900,
+        "endMs": 6540
+      },
+      {
+        "text": "bernama ",
+        "startMs": 6540,
+        "endMs": 6840
+      },
+      {
+        "text": "Kweiya ",
+        "startMs": 6840,
+        "endMs": 7400
+      },
+      {
+        "text": "bersama ",
+        "startMs": 7400,
+        "endMs": 8000
+      },
+      {
+        "text": "ibu ",
+        "startMs": 8000,
+        "endMs": 8360
+      },
+      {
+        "text": "dan ",
+        "startMs": 8360,
+        "endMs": 8680
+      },
+      {
+        "text": "adik-adik ",
+        "startMs": 8680,
+        "endMs": 9580
+      },
+      {
+        "text": "tirinya.",
+        "startMs": 9580,
+        "endMs": 10120
+      }
+    ]
+  },
+  "cendrawasih-papua-2": {
+    "narrationAudioKey": "cendrawasih_papua_2",
+    "segments": [
+      {
+        "text": "Kweiya ",
+        "startMs": 0,
+        "endMs": 620
+      },
+      {
+        "text": "sangat ",
+        "startMs": 620,
+        "endMs": 960
+      },
+      {
+        "text": "rajin ",
+        "startMs": 960,
+        "endMs": 1400
+      },
+      {
+        "text": "membantu ",
+        "startMs": 1400,
+        "endMs": 1920
+      },
+      {
+        "text": "ibunya ",
+        "startMs": 1920,
+        "endMs": 2460
+      },
+      {
+        "text": "berkebun ",
+        "startMs": 2460,
+        "endMs": 3020
+      },
+      {
+        "text": "dan ",
+        "startMs": 3020,
+        "endMs": 3420
+      },
+      {
+        "text": "memintal ",
+        "startMs": 3420,
+        "endMs": 4019
+      },
+      {
+        "text": "serat ",
+        "startMs": 4019,
+        "endMs": 4440
+      },
+      {
+        "text": "kulit ",
+        "startMs": 4440,
+        "endMs": 4860
+      },
+      {
+        "text": "kayu. ",
+        "startMs": 4860,
+        "endMs": 6360,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "Namun ",
+        "startMs": 6360,
+        "endMs": 6900
+      },
+      {
+        "text": "adik-adik ",
+        "startMs": 6900,
+        "endMs": 7490
+      },
+      {
+        "text": "tirinya ",
+        "startMs": 7490,
+        "endMs": 8080
+      },
+      {
+        "text": "sering ",
+        "startMs": 8080,
+        "endMs": 8540
+      },
+      {
+        "text": "merasa ",
+        "startMs": 8540,
+        "endMs": 8860
+      },
+      {
+        "text": "iri ",
+        "startMs": 8860,
+        "endMs": 9240
+      },
+      {
+        "text": "melihat ",
+        "startMs": 9240,
+        "endMs": 9660
+      },
+      {
+        "text": "Kweiya ",
+        "startMs": 9660,
+        "endMs": 10280
+      },
+      {
+        "text": "disayangi ",
+        "startMs": 10280,
+        "endMs": 10900
+      },
+      {
+        "text": "ibunya.",
+        "startMs": 10900,
+        "endMs": 11600
+      }
+    ]
+  },
+  "cendrawasih-papua-3": {
+    "narrationAudioKey": "cendrawasih_papua_3",
+    "segments": [
+      {
+        "text": "Suatu ",
+        "startMs": 0,
+        "endMs": 700
+      },
+      {
+        "text": "hari ",
+        "startMs": 700,
+        "endMs": 1060
+      },
+      {
+        "text": "Kweiya ",
+        "startMs": 1060,
+        "endMs": 1520
+      },
+      {
+        "text": "tersesat ",
+        "startMs": 1520,
+        "endMs": 2140
+      },
+      {
+        "text": "di ",
+        "startMs": 2140,
+        "endMs": 2350
+      },
+      {
+        "text": "hutan ",
+        "startMs": 2350,
+        "endMs": 2560
+      },
+      {
+        "text": "lebat ",
+        "startMs": 2560,
+        "endMs": 2940
+      },
+      {
+        "text": "akibat ",
+        "startMs": 2940,
+        "endMs": 3700
+      },
+      {
+        "text": "ulah ",
+        "startMs": 3700,
+        "endMs": 4000
+      },
+      {
+        "text": "saudara-saudaranya. ",
+        "startMs": 4000,
+        "endMs": 5610
+      },
+      {
+        "text": "Alih-alih ",
+        "startMs": 5610,
+        "endMs": 7220
+      },
+      {
+        "text": "marah, ",
+        "startMs": 7220,
+        "endMs": 8300
+      },
+      {
+        "text": "Kweiya ",
+        "startMs": 8300,
+        "endMs": 8680
+      },
+      {
+        "text": "tetap ",
+        "startMs": 8680,
+        "endMs": 8940
+      },
+      {
+        "text": "berdoa ",
+        "startMs": 8940,
+        "endMs": 9460
+      },
+      {
+        "text": "agar ",
+        "startMs": 9460,
+        "endMs": 9960
+      },
+      {
+        "text": "keluarganya ",
+        "startMs": 9960,
+        "endMs": 10740
+      },
+      {
+        "text": "selalu ",
+        "startMs": 10740,
+        "endMs": 11220
+      },
+      {
+        "text": "selamat ",
+        "startMs": 11220,
+        "endMs": 11740
+      },
+      {
+        "text": "dan ",
+        "startMs": 11740,
+        "endMs": 12100
+      },
+      {
+        "text": "rukun.",
+        "startMs": 12100,
+        "endMs": 12640
+      }
+    ]
+  },
+  "cendrawasih-papua-4": {
+    "narrationAudioKey": "cendrawasih_papua_4",
+    "segments": [
+      {
+        "text": "Dengan ",
+        "startMs": 0,
+        "endMs": 560
+      },
+      {
+        "text": "sisa ",
+        "startMs": 560,
+        "endMs": 940
+      },
+      {
+        "text": "benang ",
+        "startMs": 940,
+        "endMs": 1300
+      },
+      {
+        "text": "pintalan ",
+        "startMs": 1300,
+        "endMs": 1760
+      },
+      {
+        "text": "yang ",
+        "startMs": 1760,
+        "endMs": 2020
+      },
+      {
+        "text": "ia ",
+        "startMs": 2020,
+        "endMs": 2620
+      },
+      {
+        "text": "bawa, ",
+        "startMs": 2620,
+        "endMs": 3220
+      },
+      {
+        "text": "Kweiya ",
+        "startMs": 3220,
+        "endMs": 3820
+      },
+      {
+        "text": "menyelipkan ",
+        "startMs": 3820,
+        "endMs": 4420
+      },
+      {
+        "text": "serat-serat ",
+        "startMs": 4420,
+        "endMs": 5020
+      },
+      {
+        "text": "itu ",
+        "startMs": 5020,
+        "endMs": 5400
+      },
+      {
+        "text": "ke ",
+        "startMs": 5400,
+        "endMs": 5700
+      },
+      {
+        "text": "bawah ",
+        "startMs": 5700,
+        "endMs": 6160
+      },
+      {
+        "text": "lengannya. ",
+        "startMs": 6160,
+        "endMs": 7740,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "Keajaiban ",
+        "startMs": 7740,
+        "endMs": 8560
+      },
+      {
+        "text": "pun ",
+        "startMs": 8560,
+        "endMs": 8900
+      },
+      {
+        "text": "terjadi: ",
+        "startMs": 8900,
+        "endMs": 10260
+      },
+      {
+        "text": "tumbuhlah ",
+        "startMs": 10260,
+        "endMs": 10680
+      },
+      {
+        "text": "sayap-sayap ",
+        "startMs": 10680,
+        "endMs": 11360
+      },
+      {
+        "text": "indah ",
+        "startMs": 11360,
+        "endMs": 11760
+      },
+      {
+        "text": "berwarna ",
+        "startMs": 11760,
+        "endMs": 12280
+      },
+      {
+        "text": "kuning ",
+        "startMs": 12280,
+        "endMs": 12760
+      },
+      {
+        "text": "keemasan ",
+        "startMs": 12760,
+        "endMs": 13380
+      },
+      {
+        "text": "dan ",
+        "startMs": 13380,
+        "endMs": 13760
+      },
+      {
+        "text": "merah ",
+        "startMs": 13760,
+        "endMs": 14160
+      },
+      {
+        "text": "menyala!",
+        "startMs": 14160,
+        "endMs": 14800
+      }
+    ]
+  },
+  "cendrawasih-papua-5": {
+    "narrationAudioKey": "cendrawasih_papua_5",
+    "segments": [
+      {
+        "text": "Kweiya ",
+        "startMs": 0,
+        "endMs": 640
+      },
+      {
+        "text": "menjelma ",
+        "startMs": 640,
+        "endMs": 1240
+      },
+      {
+        "text": "menjadi ",
+        "startMs": 1240,
+        "endMs": 1600
+      },
+      {
+        "text": "Burung ",
+        "startMs": 1600,
+        "endMs": 2080
+      },
+      {
+        "text": "Cendrawasih ",
+        "startMs": 2080,
+        "endMs": 2900
+      },
+      {
+        "text": "yang ",
+        "startMs": 2900,
+        "endMs": 3120
+      },
+      {
+        "text": "anggun ",
+        "startMs": 3120,
+        "endMs": 3640
+      },
+      {
+        "text": "dan ",
+        "startMs": 3640,
+        "endMs": 3940
+      },
+      {
+        "text": "terbang ",
+        "startMs": 3940,
+        "endMs": 4280
+      },
+      {
+        "text": "bebas ",
+        "startMs": 4280,
+        "endMs": 4800
+      },
+      {
+        "text": "menjaga ",
+        "startMs": 4800,
+        "endMs": 5460,
+        "autoSfxKey": "sfx_chime"
+      },
+      {
+        "text": "hutan ",
+        "startMs": 5460,
+        "endMs": 6020
+      },
+      {
+        "text": "Papua. ",
+        "startMs": 6020,
+        "endMs": 7760
+      },
+      {
+        "text": "Masyarakat ",
+        "startMs": 7760,
+        "endMs": 8560
+      },
+      {
+        "text": "menyebutnya ",
+        "startMs": 8560,
+        "endMs": 9240
+      },
+      {
+        "text": "Burung ",
+        "startMs": 9240,
+        "endMs": 9680
+      },
+      {
+        "text": "Surga ",
+        "startMs": 9680,
+        "endMs": 10120
+      },
+      {
+        "text": "sebagai ",
+        "startMs": 10120,
+        "endMs": 10620
+      },
+      {
+        "text": "lambang ",
+        "startMs": 10620,
+        "endMs": 11240
+      },
+      {
+        "text": "ketulusan ",
+        "startMs": 11240,
+        "endMs": 11880
+      },
+      {
+        "text": "hati.",
+        "startMs": 11880,
+        "endMs": 12440
+      }
+    ]
+  }
+}
