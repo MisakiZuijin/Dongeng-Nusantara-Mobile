@@ -1,28 +1,57 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AddProfileModal } from '@/components/AddProfileModal';
 import { ParentalGateModal } from '@/components/ParentalGateModal';
 import { ProfileAvatar } from '@/components/StoryArtwork';
 import { COLORS, FONTS, RADIUS } from '@/constants/theme';
+import { useAudioStore } from '@/store/useAudioStore';
+import { useLibraryStore } from '@/store/useLibraryStore';
 import { useSessionStore } from '@/store/useSessionStore';
 
 export default function ProfilePickerScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const sessionMode = useSessionStore((s) => s.sessionMode);
+  const parentName = useSessionStore((s) => s.parentName);
   const profiles = useSessionStore((s) => s.profiles);
+  const activeProfile = useSessionStore((s) => s.activeProfile);
   const selectProfile = useSessionStore((s) => s.selectProfile);
   const addChildProfile = useSessionStore((s) => s.addChildProfile);
+  const logout = useSessionStore((s) => s.logout);
+  const stopAudio = useAudioStore((s) => s.stopAudio);
+  const resetLibrary = useLibraryStore((s) => s.resetLibrary);
 
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [gateVisible, setGateVisible] = useState(false);
 
+  useEffect(() => {
+    if (sessionMode === 'none') {
+      router.replace('/(auth)/sign-in');
+    }
+  }, [sessionMode, router]);
+
   const handleChooseProfile = async (profileId: string) => {
     await selectProfile(profileId);
     router.replace('/(drawer)/home');
+  };
+
+  const handleLeftAction = async () => {
+    if (activeProfile) {
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace('/(drawer)/home');
+      }
+      return;
+    }
+    stopAudio();
+    resetLibrary();
+    await logout();
+    router.replace('/(auth)/sign-in');
   };
 
   return (
@@ -36,18 +65,30 @@ export default function ProfilePickerScreen() {
 
       <View style={styles.topRow}>
         <Pressable
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in')
-          }
+          onPress={handleLeftAction}
           hitSlop={10}
-          style={styles.backBtn}
+          style={activeProfile ? styles.backBtn : styles.switchAccountBtn}
+          accessibilityLabel={activeProfile ? 'Kembali ke Beranda' : 'Ganti Akun'}
         >
-          <MaterialIcons name="arrow-back" size={20} color={COLORS.warmCream} />
+          <MaterialIcons
+            name={activeProfile ? 'arrow-back' : 'logout'}
+            size={18}
+            color={COLORS.warmCream}
+          />
+          {!activeProfile ? (
+            <Text style={styles.switchAccountText}>Ganti Akun</Text>
+          ) : null}
         </Pressable>
 
         <View style={styles.nightPill}>
-          <MaterialIcons name="bedtime" size={15} color={COLORS.goldenAccent} />
-          <Text style={styles.nightPillText}>Waktu Dongeng</Text>
+          <MaterialIcons
+            name={sessionMode === 'account' ? 'verified-user' : 'bedtime'}
+            size={15}
+            color={COLORS.goldenAccent}
+          />
+          <Text style={styles.nightPillText} numberOfLines={1}>
+            {sessionMode === 'account' ? parentName : 'Mode Tamu'}
+          </Text>
         </View>
       </View>
 
@@ -57,7 +98,7 @@ export default function ProfilePickerScreen() {
         </View>
         <Text style={styles.title}>Siapa yang Mau Membaca Hari Ini?</Text>
         <Text style={styles.subtitle}>
-          Pilih profil petualang cilik untuk menyesuaikan cerita dan suara narasi favorit.
+          Pilih profil petualang cilik untuk menyesuaikan cerita, favorit, dan tantangan 7 hari.
         </Text>
       </View>
 
@@ -68,6 +109,7 @@ export default function ProfilePickerScreen() {
         <View style={styles.grid}>
           {profiles.map((profile, index) => {
             const isOrange = index % 2 === 0;
+            const isCurrent = activeProfile?.id === profile.id;
             return (
               <Pressable
                 key={profile.id}
@@ -75,7 +117,9 @@ export default function ProfilePickerScreen() {
                 style={[
                   styles.profileCard,
                   {
-                    borderColor: isOrange
+                    borderColor: isCurrent
+                      ? COLORS.goldenAccent
+                      : isOrange
                       ? 'rgba(255, 122, 69, 0.7)'
                       : 'rgba(27, 142, 131, 0.7)',
                   },
@@ -89,7 +133,7 @@ export default function ProfilePickerScreen() {
                     },
                   ]}
                 >
-                  <ProfileAvatar avatarKey={profile.avatarKey} size={86} />
+                  <ProfileAvatar avatarKey={profile.avatarKey} size={84} />
                   <View
                     style={[
                       styles.levelBadge,
@@ -109,12 +153,16 @@ export default function ProfilePickerScreen() {
                 </View>
 
                 <Text style={styles.profileName} numberOfLines={1}>
-                  {profile.name} ({profile.ageYears} Tahun)
+                  {profile.name} ({profile.ageYears} Thn)
                 </Text>
                 <Text style={styles.profileLevel}>
-                  Level {profile.readingLevel} •{' '}
-                  {profile.ageBracket === '3-5' ? 'Cerita Gambar' : 'Cerita Bab'}
+                  Level {profile.readingLevel} • Streak {profile.streakCount}/7
                 </Text>
+                {isCurrent ? (
+                  <View style={styles.activeTag}>
+                    <Text style={styles.activeTagText}>Sedang Aktif</Text>
+                  </View>
+                ) : null}
               </Pressable>
             );
           })}
@@ -141,8 +189,13 @@ export default function ProfilePickerScreen() {
       <AddProfileModal
         visible={addModalVisible}
         onClose={() => setAddModalVisible(false)}
-        onCreate={async (input) => {
-          const created = await addChildProfile(input);
+        onSave={async (input) => {
+          const created = await addChildProfile({
+            name: input.name,
+            ageBracket: input.ageBracket,
+            ageYears: input.ageYears,
+            avatarKey: input.avatarKey,
+          });
           await handleChooseProfile(created.id);
         }}
       />
@@ -151,8 +204,9 @@ export default function ProfilePickerScreen() {
         visible={gateVisible}
         onClose={() => setGateVisible(false)}
         onVerified={async () => {
-          const first = profiles[0];
-          if (first) await selectProfile(first.id);
+          if (!activeProfile && profiles[0]) {
+            await selectProfile(profiles[0].id);
+          }
           router.replace('/(drawer)/parent-settings');
         }}
       />
@@ -171,6 +225,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
   },
   backBtn: {
     width: 40,
@@ -182,6 +237,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  switchAccountBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: RADIUS.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  switchAccountText: {
+    fontFamily: FONTS.semiBold,
+    fontSize: 12,
+    color: COLORS.warmCream,
+  },
   nightPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -192,6 +263,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.16)',
+    maxWidth: 190,
   },
   nightPillText: {
     fontFamily: FONTS.semiBold,
@@ -253,7 +325,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 10,
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
   },
   avatarRing: {
     position: 'relative',
@@ -285,6 +357,17 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: 'rgba(255, 249, 240, 0.72)',
     textAlign: 'center',
+  },
+  activeTag: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: RADIUS.full,
+    backgroundColor: 'rgba(255, 209, 102, 0.22)',
+  },
+  activeTagText: {
+    fontFamily: FONTS.bold,
+    fontSize: 10,
+    color: COLORS.goldenAccent,
   },
   addBtn: {
     flexDirection: 'row',

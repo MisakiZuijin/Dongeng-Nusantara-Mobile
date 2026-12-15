@@ -16,6 +16,7 @@ const SLIDES: {
   description: string;
   tag: string;
   artworkKey: StoryArtworkKey;
+  imageOverride?: number;
   badge: string;
   chip1: string;
   chip2: string;
@@ -26,6 +27,7 @@ const SLIDES: {
       'Kumpulan dongeng interaktif dengan ilustrasi memukau dan pesan moral untuk menemani waktu tidur buah hati.',
     tag: 'Warisan Cerita Ramah Anak',
     artworkKey: 'sang-kancil',
+    imageOverride: require('../../assets/images/onboarding_hero.png'),
     badge: 'Dongeng Si Kancil & Nusantara',
     chip1: 'Audio Sulih Suara',
     chip2: 'Ilustrasi Sentuh',
@@ -46,6 +48,7 @@ const SLIDES: {
       'Setiap anak punya profil, rak buku favorit, serta tantangan membaca 7 hari yang tersimpan lokal.',
     tag: 'Kendali Penuh Orang Tua',
     artworkKey: 'timun-mas',
+    imageOverride: require('../../assets/images/reader_timun_mas_lari.png'),
     badge: 'Timun Mas & Buto Ijo',
     chip1: 'Multi-Profil Anak',
     chip2: 'Bebas Iklan',
@@ -75,6 +78,12 @@ export default function OnboardingScreen() {
     router.replace('/(auth)/sign-in');
   };
 
+  const ambientLabels = [
+    '7 Cerita Nusantara Interaktif',
+    'Gamelan & Suara Alam Malam',
+    'Aman Offline & Multi-Profil',
+  ];
+
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
@@ -85,7 +94,7 @@ export default function OnboardingScreen() {
       >
         <View style={styles.topUtilityRow}>
           <Pressable
-            onPress={() => router.replace('/(auth)/sign-in')}
+            onPress={handleSignIn}
             hitSlop={10}
             style={styles.skipBtn}
           >
@@ -93,14 +102,15 @@ export default function OnboardingScreen() {
           </Pressable>
 
           <View style={styles.ambientPill}>
-            <MaterialIcons name="music-note" size={16} color={COLORS.sunsetOrange} />
-            <Text style={styles.ambientText}>Gamelan Pengantar Tidur</Text>
+            <MaterialIcons name="auto-awesome" size={16} color={COLORS.sunsetOrange} />
+            <Text style={styles.ambientText}>{ambientLabels[slideIndex]}</Text>
           </View>
         </View>
 
         <View style={styles.artWrapper}>
           <StoryArtwork
             artworkKey={slide.artworkKey}
+            imageOverride={slide.imageOverride}
             badgeText={slide.badge}
             style={styles.artCard}
             size="lg"

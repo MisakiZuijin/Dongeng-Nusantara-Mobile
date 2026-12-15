@@ -43,7 +43,9 @@ export function ButtonPrimary({
       {iconName ? (
         <MaterialIcons name={iconName} size={20} color={COLORS.white} />
       ) : null}
-      <Text style={styles.label}>{label}</Text>
+      <Text selectable={false} style={styles.label}>
+        {label}
+      </Text>
       {trailingIconName ? (
         <MaterialIcons name={trailingIconName} size={20} color={COLORS.white} />
       ) : null}

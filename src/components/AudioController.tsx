@@ -13,9 +13,10 @@ export function AudioController() {
   const tracks = useAudioStore((s) => s.tracks);
   const currentTrackIndex = useAudioStore((s) => s.currentTrackIndex);
   const isPlaying = useAudioStore((s) => s.isPlaying);
+  const volume = useAudioStore((s) => s.volume);
   const remainingSeconds = useAudioStore((s) => s.remainingSeconds);
   const seekRequestedSeconds = useAudioStore((s) => s.seekRequestedSeconds);
-  const decrementTimer = useAudioStore((s) => s.decrementTimer);
+  const tickSecond = useAudioStore((s) => s.tickSecond);
   const setPlaybackProgress = useAudioStore((s) => s.setPlaybackProgress);
   const clearSeekRequest = useAudioStore((s) => s.clearSeekRequest);
 
@@ -49,8 +50,12 @@ export function AudioController() {
   useEffect(() => {
     if (!currentTrack) return;
     if (prevTrackIdRef.current !== null && prevTrackIdRef.current !== currentTrack.id) {
-      player.replace(AUDIO_SOURCES[currentTrack.audioKey]);
-      player.loop = true;
+      try {
+        player.replace(AUDIO_SOURCES[currentTrack.audioKey]);
+        player.loop = true;
+      } catch {
+        // Ignore replace errors before user interaction
+      }
     }
     prevTrackIdRef.current = currentTrack.id;
   }, [currentTrack, player]);
@@ -58,10 +63,11 @@ export function AudioController() {
   useEffect(() => {
     if (!currentTrack) return;
     if (isPlaying) {
-      player.volume =
+      const fadeFactor =
         remainingSeconds > 0 && remainingSeconds <= 10
           ? Math.max(0.05, remainingSeconds / 10)
           : 1.0;
+      player.volume = Math.max(0.03, Math.min(1, volume * fadeFactor));
 
       if (Platform.OS !== 'web') {
         try {
@@ -75,11 +81,19 @@ export function AudioController() {
         }
       }
       if (!status.playing) {
-        player.play();
+        try {
+          player.play();
+        } catch {
+          // Ignore browser autoplay restrictions until user interaction
+        }
       }
     } else {
       if (status.playing) {
-        player.pause();
+        try {
+          player.pause();
+        } catch {
+          // Ignore
+        }
       }
       if (Platform.OS !== 'web') {
         try {
@@ -89,7 +103,7 @@ export function AudioController() {
         }
       }
     }
-  }, [isPlaying, currentTrack, remainingSeconds, player, status.playing]);
+  }, [isPlaying, currentTrack, volume, remainingSeconds, player, status.playing]);
 
   useEffect(() => {
     setPlaybackProgress(status.currentTime || 0, status.duration || 0);
@@ -97,18 +111,22 @@ export function AudioController() {
 
   useEffect(() => {
     if (seekRequestedSeconds !== null) {
-      player.seekTo(seekRequestedSeconds);
+      try {
+        player.seekTo(seekRequestedSeconds);
+      } catch {
+        // Ignore seek errors if audio not loaded yet
+      }
       clearSeekRequest();
     }
   }, [seekRequestedSeconds, player, clearSeekRequest]);
 
   useEffect(() => {
-    if (!isPlaying || remainingSeconds <= 0) return;
+    if (!isPlaying) return;
     const interval = setInterval(() => {
-      decrementTimer();
+      tickSecond();
     }, 1000);
     return () => clearInterval(interval);
-  }, [isPlaying, remainingSeconds, decrementTimer]);
+  }, [isPlaying, tickSecond]);
 
   return null;
 }

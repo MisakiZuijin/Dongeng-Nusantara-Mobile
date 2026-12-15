@@ -39,12 +39,14 @@ export default function FavoritesScreen() {
     if (sortOrder === 'title') {
       return [...list].sort((a, b) => a.title.localeCompare(b.title));
     }
-    return list;
+    return [...list].sort((a, b) =>
+      (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')
+    );
   }, [stories, sortOrder]);
 
   const handlePlayAll = () => {
     const first = favoriteStories[0];
-    playTrackByStoryIdOrDefault(first?.title);
+    playTrackByStoryIdOrDefault(first?.id ?? first?.title);
     router.navigate('/(drawer)/bedtime-audio');
   };
 
@@ -160,16 +162,15 @@ export default function FavoritesScreen() {
                 </Text>
 
                 <View style={styles.cardFooter}>
-                  <Text style={styles.duration}>{story.durationMinutes} Menit</Text>
+                  <Text style={styles.duration}>
+                    {story.durationMinutes} Menit • Hal. {story.currentPage}/{story.totalPages}
+                  </Text>
                   <Pressable
-                    onPress={() => {
-                      playTrackByStoryIdOrDefault(story.title);
-                      router.navigate('/(drawer)/bedtime-audio');
-                    }}
+                    onPress={() => router.push(`/reader/${story.id}`)}
                     hitSlop={8}
                     style={styles.playInline}
                   >
-                    <Text style={styles.playInlineText}>Putar Sekarang</Text>
+                    <Text style={styles.playInlineText}>Baca & Dengar</Text>
                     <MaterialIcons
                       name="play-circle-filled"
                       size={16}
@@ -190,8 +191,8 @@ export default function FavoritesScreen() {
         ]}
       >
         <ButtonPrimary
-          label="Putar Semua Favorit Berurutan"
-          iconName="playlist-play"
+          label="Putar Audio Tidur Tema Favorit"
+          iconName="bedtime"
           onPress={handlePlayAll}
           disabled={favoriteStories.length === 0}
         />

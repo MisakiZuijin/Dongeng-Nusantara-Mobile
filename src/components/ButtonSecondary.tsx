@@ -32,7 +32,9 @@ export function ButtonSecondary({
       {iconName ? (
         <MaterialIcons name={iconName} size={20} color={COLORS.midnightBlue} />
       ) : null}
-      <Text style={styles.label}>{label}</Text>
+      <Text selectable={false} style={styles.label}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

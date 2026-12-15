@@ -1,21 +1,27 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import Constants from 'expo-constants';
 import { usePathname, useRouter } from 'expo-router';
 import {
   DrawerContentScrollView,
   type DrawerContentComponentProps,
 } from 'expo-router/drawer';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ParentalGateModal } from '@/components/ParentalGateModal';
 import { ProfileAvatar } from '@/components/StoryArtwork';
 import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import { useAudioStore } from '@/store/useAudioStore';
+import { useLibraryStore } from '@/store/useLibraryStore';
 import { useSessionStore } from '@/store/useSessionStore';
 
 interface NavEntry {
   routeName: string;
-  href: '/(drawer)/home' | '/(drawer)/bookshelf' | '/(drawer)/bedtime-audio' | '/(drawer)/favorites';
+  href:
+    | '/(drawer)/home'
+    | '/(drawer)/bookshelf'
+    | '/(drawer)/bedtime-audio'
+    | '/(drawer)/favorites';
   label: string;
   icon: keyof typeof MaterialIcons.glyphMap;
 }
@@ -52,9 +58,13 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
   const router = useRouter();
   const pathname = usePathname();
   const activeProfile = useSessionStore((s) => s.activeProfile);
+  const sessionMode = useSessionStore((s) => s.sessionMode);
+  const parentName = useSessionStore((s) => s.parentName);
   const logout = useSessionStore((s) => s.logout);
   const stopAudio = useAudioStore((s) => s.stopAudio);
+  const resetLibrary = useLibraryStore((s) => s.resetLibrary);
   const [gateOpen, setGateOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   const handleNavigate = (href: NavEntry['href']) => {
     props.navigation.closeDrawer();
@@ -65,9 +75,11 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
     setGateOpen(true);
   };
 
-  const handleLogout = async () => {
+  const confirmLogout = async () => {
+    setLogoutConfirmOpen(false);
     props.navigation.closeDrawer();
     stopAudio();
+    resetLibrary();
     await logout();
     router.replace('/(auth)/sign-in');
   };
@@ -76,7 +88,10 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
     <View
       style={[
         styles.root,
-        { paddingTop: Math.max(insets.top, 16), paddingBottom: Math.max(insets.bottom, 16) },
+        {
+          paddingTop: Math.max(insets.top, 16),
+          paddingBottom: Math.max(insets.bottom, 16),
+        },
       ]}
     >
       <DrawerContentScrollView
@@ -96,6 +111,7 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
             onPress={() => props.navigation.closeDrawer()}
             hitSlop={10}
             style={styles.closeBtn}
+            accessibilityRole="button"
             accessibilityLabel="Tutup Menu Navigasi"
           >
             <MaterialIcons name="close" size={20} color={COLORS.midnightBlue} />
@@ -120,8 +136,9 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
             <Text style={styles.profileName} numberOfLines={1}>
               {activeProfile?.name ?? 'Adik'}
             </Text>
-            <Text style={styles.profileMeta}>
-              Akun Anak • Usia {activeProfile?.ageBracket ?? '6-8'} Thn
+            <Text style={styles.profileMeta} numberOfLines={1}>
+              Usia {activeProfile?.ageYears ?? 6} Thn •{' '}
+              {sessionMode === 'account' ? parentName : 'Mode Tamu'}
             </Text>
           </View>
           <MaterialIcons name="swap-horiz" size={20} color={COLORS.slateGray} />
@@ -181,11 +198,18 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
 
       {/* Bottom Logout & Version */}
       <View style={styles.footer}>
-        <Pressable onPress={handleLogout} style={styles.logoutBtn}>
+        <Pressable
+          onPress={() => setLogoutConfirmOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Keluar Akun"
+          style={styles.logoutBtn}
+        >
           <MaterialIcons name="logout" size={18} color={COLORS.midnightBlue} />
           <Text style={styles.logoutText}>Keluar Akun</Text>
         </Pressable>
-        <Text style={styles.version}>Dongeng Nusantara v1.0.0</Text>
+        <Text style={styles.version}>
+          Dongeng Nusantara v{Constants.expoConfig?.version ?? '1.1.0'}
+        </Text>
       </View>
 
       <ParentalGateModal
@@ -196,6 +220,35 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
           router.navigate('/(drawer)/parent-settings');
         }}
       />
+
+      <Modal
+        visible={logoutConfirmOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setLogoutConfirmOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Keluar dari Akun?</Text>
+            <Text style={styles.modalSub}>
+              {sessionMode === 'account'
+                ? `Anda akan keluar dari akun ${parentName}. Semua profil anak dan progres membaca tetap tersimpan aman di perangkat ini.`
+                : 'Anda akan keluar dari Mode Tamu dan kembali ke layar Masuk.'}
+            </Text>
+            <View style={styles.modalActions}>
+              <Pressable
+                onPress={() => setLogoutConfirmOpen(false)}
+                style={styles.modalCancelBtn}
+              >
+                <Text style={styles.modalCancelText}>Batal</Text>
+              </Pressable>
+              <Pressable onPress={confirmLogout} style={styles.modalConfirmBtn}>
+                <Text style={styles.modalConfirmText}>Keluar</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -269,7 +322,7 @@ const styles = StyleSheet.create({
   },
   profileMeta: {
     fontFamily: FONTS.semiBold,
-    fontSize: 12,
+    fontSize: 11,
     color: COLORS.slateGray,
   },
   navList: {
@@ -330,5 +383,62 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.semiBold,
     fontSize: 11,
     color: COLORS.slateGray,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(30, 34, 70, 0.58)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 340,
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.xl,
+    padding: 20,
+    gap: 12,
+  },
+  modalTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: 18,
+    color: COLORS.midnightBlue,
+  },
+  modalSub: {
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+    lineHeight: 19,
+    color: COLORS.slateGray,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  modalCancelBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.warmCream,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    alignItems: 'center',
+  },
+  modalCancelText: {
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+    color: COLORS.midnightBlue,
+  },
+  modalConfirmBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: RADIUS.full,
+    backgroundColor: '#C0392B',
+    alignItems: 'center',
+  },
+  modalConfirmText: {
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+    color: COLORS.white,
   },
 });

@@ -1,4 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -63,7 +64,11 @@ export default function SplashScreenRoute() {
       <View style={styles.center}>
         <Animated.View style={[styles.portalRing, animatedBookStyle]}>
           <View style={styles.portalInner}>
-            <MaterialIcons name="auto-stories" size={68} color={COLORS.goldenAccent} />
+            <Image
+              source={require('../../assets/images/splash_book.png')}
+              style={styles.portalImage}
+              contentFit="cover"
+            />
           </View>
           <View style={[styles.firefly, styles.fireflyTop]}>
             <View style={styles.fireflyCore} />
@@ -134,6 +139,11 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 249, 240, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  portalImage: {
+    width: '100%',
+    height: '100%',
   },
   firefly: {
     position: 'absolute',

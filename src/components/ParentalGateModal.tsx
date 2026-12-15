@@ -89,7 +89,7 @@ export function ParentalGateModal({
           <TextInput
             value={inputValue}
             onChangeText={(t) => {
-              setInputValue(t);
+              setInputValue(t.replace(/[^\d]/g, ''));
               setErrorText('');
             }}
             keyboardType="number-pad"

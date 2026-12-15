@@ -26,6 +26,7 @@ const ISLAND_FILTERS: { key: IslandName; label: string }[] = [
   { key: 'Jawa', label: 'Jawa' },
   { key: 'Sumatera', label: 'Sumatera' },
   { key: 'Kalimantan', label: 'Kalimantan' },
+  { key: 'Sulawesi', label: 'Sulawesi' },
   { key: 'Papua', label: 'Papua' },
 ];
 
@@ -158,7 +159,10 @@ export default function HomeDashboardScreen() {
             </Pressable>
           ) : (
             <Pressable
-              onPress={() => setSelectedIsland('Semua')}
+              onPress={() => {
+                setSelectedIsland('Semua');
+                setSearchQuery('');
+              }}
               hitSlop={10}
               accessibilityLabel="Reset filter"
             >
@@ -227,7 +231,7 @@ export default function HomeDashboardScreen() {
 
                 <Pressable
                   onPress={() => {
-                    playTrackByStoryIdOrDefault(featuredStory.title);
+                    playTrackByStoryIdOrDefault(featuredStory.id);
                     router.navigate('/(drawer)/bedtime-audio');
                   }}
                   style={styles.playPill}
@@ -305,8 +309,19 @@ export default function HomeDashboardScreen() {
             <View style={styles.emptyBox}>
               <MaterialIcons name="search-off" size={32} color={COLORS.slateGray} />
               <Text style={styles.emptyText}>
-                Belum ada cerita untuk filter tersebut. Coba pilih "Semua".
+                Belum ada cerita untuk pencarian atau filter tersebut.
               </Text>
+              <Pressable
+                onPress={() => {
+                  setSelectedIsland('Semua');
+                  setSearchQuery('');
+                }}
+                style={[styles.islandChip, styles.islandChipActive]}
+              >
+                <Text style={[styles.islandChipText, styles.islandChipTextActive]}>
+                  Tampilkan Semua Cerita
+                </Text>
+              </Pressable>
             </View>
           ) : (
             <View style={styles.gridWrap}>

@@ -1,8 +1,24 @@
+import { useRouter } from 'expo-router';
 import { Drawer } from 'expo-router/drawer';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CustomDrawerContent } from '@/components/CustomDrawerContent';
+import { useSessionStore } from '@/store/useSessionStore';
 
 export default function DrawerLayout() {
+  const router = useRouter();
+  const isBooted = useSessionStore((s) => s.isBooted);
+  const sessionMode = useSessionStore((s) => s.sessionMode);
+  const activeProfile = useSessionStore((s) => s.activeProfile);
+
+  useEffect(() => {
+    if (!isBooted) return;
+    if (sessionMode === 'none') {
+      router.replace('/(auth)/sign-in');
+    } else if (!activeProfile) {
+      router.replace('/profile-picker');
+    }
+  }, [isBooted, sessionMode, activeProfile, router]);
+
   return (
     <Drawer
       drawerContent={(props) => <CustomDrawerContent {...props} />}

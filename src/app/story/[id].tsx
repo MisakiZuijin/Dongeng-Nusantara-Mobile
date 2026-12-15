@@ -1,10 +1,9 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -37,6 +36,8 @@ export default function StoryDetailScreen() {
 
   const [fallbackStory, setFallbackStory] = useState<StoryWithProgress | null>(null);
   const [loading, setLoading] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const storeStory = stories.find((s) => s.id === id) ?? null;
   const story = storeStory ?? fallbackStory;
@@ -50,6 +51,26 @@ export default function StoryDetailScreen() {
     }
   }, [storeStory, id, activeProfile?.id]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(null), 2400);
+  };
+
+  const handleSafeBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(drawer)/home');
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.centerState}>
@@ -62,24 +83,36 @@ export default function StoryDetailScreen() {
     return (
       <View style={styles.centerState}>
         <Text style={styles.notFoundTitle}>Dongeng Tidak Ditemukan</Text>
-        <ButtonPrimary label="Kembali" onPress={() => router.back()} />
+        <ButtonPrimary label="Kembali" onPress={handleSafeBack} />
       </View>
     );
   }
 
   const handleToggleFav = async () => {
     if (!activeProfile?.id) return;
+    const nextFav = !story.isFavorite;
     await toggleFavorite(activeProfile.id, story.id);
+    if (!storeStory && fallbackStory) {
+      setFallbackStory({ ...fallbackStory, isFavorite: nextFav });
+    }
+    showToast(
+      nextFav
+        ? `"${story.title}" ditambahkan ke Cerita Favorit.`
+        : `"${story.title}" dihapus dari Cerita Favorit.`
+    );
   };
 
   const handleToggleOffline = async () => {
     if (!activeProfile?.id) return;
+    const nextOffline = !story.isOfflineDownloaded;
     await toggleOffline(story.id, activeProfile.id);
-    Alert.alert(
-      'Mode Offline',
-      story.isOfflineDownloaded
-        ? `"${story.title}" dihapus dari penyimpanan offline.`
-        : `"${story.title}" siap dibaca tanpa internet!`
+    if (!storeStory && fallbackStory) {
+      setFallbackStory({ ...fallbackStory, isOfflineDownloaded: nextOffline });
+    }
+    showToast(
+      nextOffline
+        ? `"${story.title}" siap dibaca tanpa internet!`
+        : `"${story.title}" dihapus dari daftar offline.`
     );
   };
 
@@ -87,7 +120,7 @@ export default function StoryDetailScreen() {
     <View style={styles.root}>
       <StatusBar style="light" />
 
-      {/* Top 45% Hero Illustration */}
+      {/* Top 44% Hero Illustration */}
       <View style={styles.heroWrap}>
         <StoryArtwork artworkKey={story.artworkKey} style={styles.heroArt} size="lg" />
 
@@ -98,7 +131,7 @@ export default function StoryDetailScreen() {
           ]}
         >
           <Pressable
-            onPress={() => router.back()}
+            onPress={handleSafeBack}
             hitSlop={10}
             style={styles.circleBtn}
             accessibilityLabel="Kembali"
@@ -136,9 +169,18 @@ export default function StoryDetailScreen() {
             </Pressable>
           </View>
         </View>
+
+        {toastMsg ? (
+          <View style={styles.toastPill}>
+            <MaterialIcons name="check-circle" size={16} color={COLORS.goldenAccent} />
+            <Text style={styles.toastText} numberOfLines={2}>
+              {toastMsg}
+            </Text>
+          </View>
+        ) : null}
       </View>
 
-      {/* Bottom 55% Overlapping Sheet */}
+      {/* Bottom 56% Overlapping Sheet */}
       <View style={[styles.sheet, SHADOWS.sheet]}>
         <View style={styles.handle} />
 
@@ -146,9 +188,23 @@ export default function StoryDetailScreen() {
           contentContainerStyle={styles.sheetScroll}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.regionPill}>
-            <MaterialIcons name="location-on" size={15} color={COLORS.emeraldLeaf} />
-            <Text style={styles.regionText}>{story.province}</Text>
+          <View style={styles.topTagRow}>
+            <View style={styles.regionPill}>
+              <MaterialIcons name="location-on" size={15} color={COLORS.emeraldLeaf} />
+              <Text style={styles.regionText}>{story.province}</Text>
+            </View>
+            {story.isCompleted ? (
+              <View style={styles.completedPill}>
+                <MaterialIcons name="check-circle" size={14} color={COLORS.emeraldLeaf} />
+                <Text style={styles.completedText}>Selesai Dibaca</Text>
+              </View>
+            ) : story.currentPage > 1 ? (
+              <View style={styles.progressPill}>
+                <Text style={styles.progressText}>
+                  Hal. {story.currentPage} / {story.totalPages}
+                </Text>
+              </View>
+            ) : null}
           </View>
 
           <Text style={styles.storyTitle}>{story.title}</Text>
@@ -167,7 +223,7 @@ export default function StoryDetailScreen() {
             <View style={styles.metaPill}>
               <MaterialIcons name="auto-awesome" size={14} color={COLORS.goldenYellow} />
               <Text style={styles.metaText}>
-                {story.isInteractive ? 'Interaktif' : 'Audio'}
+                {story.totalPages} Halaman • {story.isInteractive ? 'Interaktif' : 'Audio'}
               </Text>
             </View>
           </View>
@@ -190,16 +246,20 @@ export default function StoryDetailScreen() {
           ]}
         >
           <ButtonSecondary
-            label="Dengarkan"
-            iconName="headphones"
+            label="Audio Tidur"
+            iconName="bedtime"
             onPress={() => {
-              playTrackByStoryIdOrDefault(story.title);
+              playTrackByStoryIdOrDefault(story.id);
               router.navigate('/(drawer)/bedtime-audio');
             }}
             style={{ flex: 1 }}
           />
           <ButtonPrimary
-            label={story.currentPage > 1 && !story.isCompleted ? 'Lanjut Baca' : 'Baca Cerita'}
+            label={
+              story.currentPage > 1 && !story.isCompleted
+                ? 'Lanjut Baca'
+                : 'Baca Cerita'
+            }
             iconName="auto-stories"
             onPress={() => router.push(`/reader/${story.id}`)}
             style={{ flex: 1.35 }}
@@ -230,7 +290,7 @@ const styles = StyleSheet.create({
   },
   heroWrap: {
     height: '44%',
-    minHeight: 280,
+    minHeight: 270,
     position: 'relative',
     backgroundColor: COLORS.midnightBlue,
   },
@@ -256,9 +316,28 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(255, 255, 255, 0.88)',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  toastPill: {
+    position: 'absolute',
+    bottom: 42,
+    left: 24,
+    right: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(30, 34, 70, 0.92)',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: RADIUS.full,
+  },
+  toastText: {
+    flex: 1,
+    fontFamily: FONTS.semiBold,
+    fontSize: 12,
+    color: COLORS.warmCream,
   },
   sheet: {
     flex: 1,
@@ -283,8 +362,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     gap: 12,
   },
+  topTagRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
   regionPill: {
-    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -298,6 +382,31 @@ const styles = StyleSheet.create({
   regionText: {
     fontFamily: FONTS.bold,
     fontSize: 12,
+    color: COLORS.midnightBlue,
+  },
+  completedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.emeraldLeafLight,
+  },
+  completedText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    color: COLORS.emeraldLeaf,
+  },
+  progressPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.softPeach,
+  },
+  progressText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
     color: COLORS.midnightBlue,
   },
   storyTitle: {

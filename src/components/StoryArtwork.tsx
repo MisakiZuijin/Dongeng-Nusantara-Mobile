@@ -7,9 +7,32 @@ import { COLORS, FONTS } from '@/constants/theme';
 import type { AvatarKey, StoryArtworkKey } from '@/types/models';
 
 const KANCIL_AVATAR = require('../../assets/images/avatar_kancil.png');
+const CENDRAWASIH_AVATAR = require('../../assets/images/avatar_cendrawasih.png');
+const KOMODO_AVATAR = require('../../assets/images/avatar_komodo.jpg');
+const JALAK_AVATAR = require('../../assets/images/avatar_jalak.jpg');
+
+const ARTWORK_IMAGES: Partial<Record<StoryArtworkKey, number>> = {
+  'timun-mas': require('../../assets/images/story_timun_mas.png'),
+  'sang-kancil': require('../../assets/images/story_sang_kancil.jpg'),
+  'danau-toba': require('../../assets/images/story_danau_toba.jpg'),
+  'bawang-merah': require('../../assets/images/story_bawang_merah.png'),
+  'pesut-mahakam': require('../../assets/images/story_pesut_mahakam.jpg'),
+  'nene-mallomo': require('../../assets/images/story_nene_mallomo.jpg'),
+  'cendrawasih-papua': require('../../assets/images/story_cendrawasih_papua.jpg'),
+  gamelan: require('../../assets/images/bedtime_gamelan.png'),
+  nature: require('../../assets/images/bedtime_nature.jpg'),
+};
+
+const AVATAR_IMAGES: Partial<Record<AvatarKey, number>> = {
+  kancil: KANCIL_AVATAR,
+  cendrawasih: CENDRAWASIH_AVATAR,
+  komodo: KOMODO_AVATAR,
+  jalak: JALAK_AVATAR,
+};
 
 interface StoryArtworkProps {
   artworkKey: StoryArtworkKey;
+  imageOverride?: number;
   style?: StyleProp<ViewStyle>;
   badgeText?: string;
   size?: 'sm' | 'md' | 'lg';
@@ -48,6 +71,24 @@ const ARTWORK_THEME: Record<
     accentColor: COLORS.warmCream,
     subtitle: 'Riau',
   },
+  'pesut-mahakam': {
+    colors: ['#145E73', '#1B8E83'],
+    icon: 'water',
+    accentColor: '#E6F9F7',
+    subtitle: 'Kalimantan Timur',
+  },
+  'nene-mallomo': {
+    colors: ['#2C234B', '#C98A2E'],
+    icon: 'balance',
+    accentColor: COLORS.goldenAccent,
+    subtitle: 'Sulawesi Selatan',
+  },
+  'cendrawasih-papua': {
+    colors: ['#165B4C', '#F29F05'],
+    icon: 'flutter-dash',
+    accentColor: COLORS.goldenAccent,
+    subtitle: 'Papua Barat',
+  },
   gamelan: {
     colors: ['#181B3A', '#3A3F7A'],
     icon: 'music-note',
@@ -64,12 +105,14 @@ const ARTWORK_THEME: Record<
 
 export function StoryArtwork({
   artworkKey,
+  imageOverride,
   style,
   badgeText,
   size = 'md',
 }: StoryArtworkProps) {
   const theme = ARTWORK_THEME[artworkKey];
   const iconSize = size === 'sm' ? 28 : size === 'lg' ? 68 : 42;
+  const resolvedImage = imageOverride ?? ARTWORK_IMAGES[artworkKey];
 
   return (
     <LinearGradient
@@ -79,8 +122,8 @@ export function StoryArtwork({
       style={[styles.container, style]}
     >
       <View style={styles.glowCircle} />
-      {artworkKey === 'sang-kancil' && size !== 'sm' ? (
-        <Image source={KANCIL_AVATAR} style={styles.kancilFill} contentFit="cover" />
+      {resolvedImage ? (
+        <Image source={resolvedImage} style={styles.kancilFill} contentFit="cover" />
       ) : (
         <View style={styles.centerContent}>
           <View style={styles.iconOrb}>
@@ -107,25 +150,28 @@ export function ProfileAvatar({
   avatarKey: AvatarKey;
   size?: number;
 }) {
-  if (avatarKey === 'kancil') {
+  const avatarImage = AVATAR_IMAGES[avatarKey];
+  if (avatarImage) {
     return (
       <Image
-        source={KANCIL_AVATAR}
+        source={avatarImage}
         style={{ width: size, height: size, borderRadius: size / 2 }}
         contentFit="cover"
       />
     );
   }
 
-  const iconMap: Record<Exclude<AvatarKey, 'kancil'>, keyof typeof MaterialIcons.glyphMap> = {
+  const iconMap: Record<AvatarKey, keyof typeof MaterialIcons.glyphMap> = {
+    kancil: 'pets',
     cendrawasih: 'flutter-dash',
-    komodo: 'pets',
-    jalak: 'auto-stories',
+    komodo: 'terrain',
+    jalak: 'music-note',
   };
-  const bgMap: Record<Exclude<AvatarKey, 'kancil'>, string> = {
+  const bgMap: Record<AvatarKey, string> = {
+    kancil: COLORS.sunsetOrange,
     cendrawasih: COLORS.emeraldLeaf,
-    komodo: COLORS.sunsetOrange,
-    jalak: COLORS.twilightPurple,
+    komodo: '#1B8E83',
+    jalak: '#4A519A',
   };
 
   return (
@@ -187,6 +233,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
+    maxWidth: '72%',
     backgroundColor: 'rgba(30, 34, 70, 0.88)',
     borderRadius: 999,
     paddingHorizontal: 8,

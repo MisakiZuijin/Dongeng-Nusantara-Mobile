@@ -1,9 +1,8 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,8 +15,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ButtonPrimary } from '@/components/ButtonPrimary';
 import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
+import { useLibraryStore } from '@/store/useLibraryStore';
 import { useSessionStore } from '@/store/useSessionStore';
 import type { AgeBracket } from '@/types/models';
+import { isValidEmail, validatePasswordStrength } from '@/utils/authCrypto';
 
 const BRACKETS: { key: AgeBracket; label: string }[] = [
   { key: '3-5', label: '3–5 Thn' },
@@ -27,30 +28,96 @@ const BRACKETS: { key: AgeBracket; label: string }[] = [
 
 export default function SignUpScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ email?: string }>();
   const insets = useSafeAreaInsets();
   const registerFamily = useSessionStore((s) => s.registerFamily);
+  const resetLibrary = useLibraryStore((s) => s.resetLibrary);
 
-  const [name, setName] = useState('Bunda Anita Rahayu');
-  const [email, setEmail] = useState('bunda.anita@keluarga.id');
+  const [parentName, setParentName] = useState('');
+  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
+  const [childName, setChildName] = useState('');
   const [ageBracket, setAgeBracket] = useState<AgeBracket>('6-8');
-  const [password, setPassword] = useState('DongengKeluarga1');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [agreed, setAgreed] = useState(true);
+  const [agreed, setAgreed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorText, setErrorText] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+
+  const hasMinLen = password.length >= 8;
+  const hasLetterAndDigit = /[A-Za-z]/.test(password) && /\d/.test(password);
+  const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
 
   const handleSubmit = async () => {
-    if (!name.trim() || !email.trim().includes('@') || password.length < 8) {
-      Alert.alert(
-        'Lengkapi Data',
-        'Pastikan nama, email valid, dan kata sandi minimal 8 karakter.'
-      );
+    if (submitting) return;
+    setErrorText(null);
+    setErrorCode(null);
+
+    if (parentName.trim().length < 2) {
+      setErrorText('Masukkan nama lengkap orang tua (minimal 2 huruf).');
+      setErrorCode('INVALID_NAME');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setErrorText('Masukkan alamat email yang valid (contoh: bunda@keluarga.id).');
+      setErrorCode('INVALID_EMAIL');
+      return;
+    }
+    if (childName.trim().length < 2) {
+      setErrorText('Masukkan nama panggilan anak pertama (minimal 2 huruf).');
+      setErrorCode('INVALID_CHILD');
+      return;
+    }
+    const pwCheck = validatePasswordStrength(password);
+    if (!pwCheck.valid) {
+      setErrorText(pwCheck.reason || 'Kata sandi belum memenuhi syarat.');
+      setErrorCode('WEAK_PASSWORD');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorText('Konfirmasi kata sandi tidak sama dengan kata sandi di atas.');
+      setErrorCode('CONFIRM_MISMATCH');
       return;
     }
     if (!agreed) {
-      Alert.alert('Persetujuan', 'Setujui Ketentuan Layanan & Privasi Anak terlebih dahulu.');
+      setErrorText('Centang persetujuan Ketentuan Layanan & Privasi Anak terlebih dahulu.');
+      setErrorCode('TERMS');
       return;
     }
-    await registerFamily(name, email, ageBracket);
-    router.replace('/profile-picker');
+
+    setSubmitting(true);
+    try {
+      const result = await registerFamily({
+        parentName,
+        email,
+        password,
+        childName,
+        ageBracket,
+        avatarKey: ageBracket === '3-5' ? 'kancil' : 'cendrawasih',
+      });
+      if (!result.ok) {
+        setErrorText(result.message);
+        setErrorCode(result.code);
+        return;
+      }
+      if (result.needsEmailConfirmation) {
+        router.replace({
+          pathname: '/(auth)/sign-in',
+          params: {
+            email: email.trim().toLowerCase(),
+            info:
+              result.infoMessage ||
+              'Akun berhasil dibuat! Cek email untuk konfirmasi lalu masuk kembali.',
+          },
+        });
+        return;
+      }
+      resetLibrary();
+      router.replace('/profile-picker');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -70,7 +137,9 @@ export default function SignUpScreen() {
         <View style={styles.topSection}>
           <View style={styles.navRow}>
             <Pressable
-              onPress={() => router.back()}
+              onPress={() =>
+                router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in')
+              }
               hitSlop={10}
               style={styles.backBtn}
               accessibilityLabel="Kembali ke Sign In"
@@ -90,7 +159,7 @@ export default function SignUpScreen() {
             </View>
             <Text style={styles.title}>Daftar Akun Keluarga</Text>
             <Text style={styles.subtitle}>
-              Akses ratusan dongeng nusantara interaktif untuk menemani tidur si kecil.
+              Buat akun orang tua agar profil anak, streak membaca, dan dongeng favorit tersimpan rapi.
             </Text>
           </View>
         </View>
@@ -102,14 +171,41 @@ export default function SignUpScreen() {
             { paddingBottom: Math.max(insets.bottom, 24) },
           ]}
         >
+          {errorText ? (
+            <View style={styles.errorBanner}>
+              <MaterialIcons name="error-outline" size={18} color="#C0392B" />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={styles.errorBannerText}>{errorText}</Text>
+                {errorCode === 'EMAIL_EXISTS' ? (
+                  <Pressable
+                    onPress={() => router.replace('/(auth)/sign-in')}
+                    hitSlop={6}
+                  >
+                    <Text style={styles.errorActionLink}>
+                      Masuk dengan akun yang sudah ada →
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
+          ) : null}
+
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Nama Lengkap Orang Tua</Text>
-            <View style={styles.inputBox}>
+            <View
+              style={[
+                styles.inputBox,
+                errorCode === 'INVALID_NAME' && styles.inputBoxError,
+              ]}
+            >
               <MaterialIcons name="person" size={20} color={COLORS.slateGray} />
               <TextInput
-                value={name}
-                onChangeText={setName}
-                placeholder="Contoh: Ayah Budi / Bunda Anita"
+                value={parentName}
+                onChangeText={(t) => {
+                  setParentName(t);
+                  if (errorText) setErrorText(null);
+                }}
+                placeholder="Contoh: Bunda Anita / Ayah Budi"
                 placeholderTextColor={COLORS.slateGrayLight}
                 style={styles.input}
               />
@@ -118,14 +214,46 @@ export default function SignUpScreen() {
 
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Alamat Email</Text>
-            <View style={styles.inputBox}>
+            <View
+              style={[
+                styles.inputBox,
+                (errorCode === 'INVALID_EMAIL' || errorCode === 'EMAIL_EXISTS') &&
+                  styles.inputBoxError,
+              ]}
+            >
               <MaterialIcons name="mail" size={20} color={COLORS.slateGray} />
               <TextInput
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(t) => {
+                  setEmail(t);
+                  if (errorText) setErrorText(null);
+                }}
                 keyboardType="email-address"
                 autoCapitalize="none"
-                placeholder="nama@email.com"
+                autoCorrect={false}
+                placeholder="contoh: bunda@keluarga.id"
+                placeholderTextColor={COLORS.slateGrayLight}
+                style={styles.input}
+              />
+            </View>
+          </View>
+
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Nama Panggilan Anak Pertama</Text>
+            <View
+              style={[
+                styles.inputBox,
+                errorCode === 'INVALID_CHILD' && styles.inputBoxError,
+              ]}
+            >
+              <MaterialIcons name="face" size={20} color={COLORS.slateGray} />
+              <TextInput
+                value={childName}
+                onChangeText={(t) => {
+                  setChildName(t);
+                  if (errorText) setErrorText(null);
+                }}
+                placeholder="Contoh: Arka / Nara"
                 placeholderTextColor={COLORS.slateGrayLight}
                 style={styles.input}
               />
@@ -159,13 +287,21 @@ export default function SignUpScreen() {
 
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Buat Kata Sandi</Text>
-            <View style={styles.inputBox}>
+            <View
+              style={[
+                styles.inputBox,
+                errorCode === 'WEAK_PASSWORD' && styles.inputBoxError,
+              ]}
+            >
               <MaterialIcons name="lock" size={20} color={COLORS.slateGray} />
               <TextInput
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={(t) => {
+                  setPassword(t);
+                  if (errorText) setErrorText(null);
+                }}
                 secureTextEntry={!showPassword}
-                placeholder="Minimal 8 karakter"
+                placeholder="Minimal 8 karakter (huruf & angka)"
                 placeholderTextColor={COLORS.slateGrayLight}
                 style={styles.input}
               />
@@ -177,10 +313,50 @@ export default function SignUpScreen() {
                 />
               </Pressable>
             </View>
+            <View style={styles.ruleRow}>
+              <Text style={[styles.ruleText, hasMinLen && styles.ruleTextOk]}>
+                {hasMinLen ? '✓' : '•'} Min. 8 karakter
+              </Text>
+              <Text style={[styles.ruleText, hasLetterAndDigit && styles.ruleTextOk]}>
+                {hasLetterAndDigit ? '✓' : '•'} Kombinasi huruf & angka
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Konfirmasi Kata Sandi</Text>
+            <View
+              style={[
+                styles.inputBox,
+                errorCode === 'CONFIRM_MISMATCH' && styles.inputBoxError,
+              ]}
+            >
+              <MaterialIcons name="lock-outline" size={20} color={COLORS.slateGray} />
+              <TextInput
+                value={confirmPassword}
+                onChangeText={(t) => {
+                  setConfirmPassword(t);
+                  if (errorText) setErrorText(null);
+                }}
+                secureTextEntry={!showPassword}
+                placeholder="Ulangi kata sandi"
+                placeholderTextColor={COLORS.slateGrayLight}
+                style={styles.input}
+                onSubmitEditing={handleSubmit}
+              />
+              {passwordsMatch ? (
+                <MaterialIcons name="check-circle" size={18} color={COLORS.emeraldLeaf} />
+              ) : null}
+            </View>
           </View>
 
           <Pressable
-            onPress={() => setAgreed((v) => !v)}
+            onPress={() => {
+              setAgreed((v) => !v);
+              if (errorCode === 'TERMS') setErrorText(null);
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: agreed }}
             style={styles.termsRow}
           >
             <MaterialIcons
@@ -194,8 +370,9 @@ export default function SignUpScreen() {
           </Pressable>
 
           <ButtonPrimary
-            label="Daftar & Mulai Membaca"
+            label={submitting ? 'Membuat Akun...' : 'Daftar & Mulai Membaca'}
             onPress={handleSubmit}
+            disabled={submitting}
             trailingIconName="arrow-forward"
           />
 
@@ -261,9 +438,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   heroIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: 'rgba(255, 122, 69, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -279,7 +456,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: COLORS.slateGray,
     textAlign: 'center',
-    maxWidth: 300,
+    maxWidth: 310,
   },
   sheet: {
     flex: 1,
@@ -289,8 +466,31 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: COLORS.borderSoft,
     paddingHorizontal: 24,
-    paddingTop: 22,
-    gap: 14,
+    paddingTop: 20,
+    gap: 13,
+  },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    backgroundColor: '#FDEDEC',
+    borderWidth: 1,
+    borderColor: '#F5B7B1',
+    borderRadius: RADIUS.md,
+    padding: 12,
+  },
+  errorBannerText: {
+    flex: 1,
+    fontFamily: FONTS.semiBold,
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#922B21',
+  },
+  errorActionLink: {
+    fontFamily: FONTS.bold,
+    fontSize: 12,
+    color: COLORS.sunsetOrange,
+    textDecorationLine: 'underline',
   },
   fieldGroup: {
     gap: 6,
@@ -311,12 +511,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
+  inputBoxError: {
+    borderColor: '#E74C3C',
+    backgroundColor: '#FFF9F8',
+  },
   input: {
     flex: 1,
     fontFamily: FONTS.regular,
     fontSize: 14,
     color: COLORS.midnightBlue,
     paddingVertical: 2,
+  },
+  ruleRow: {
+    flexDirection: 'row',
+    gap: 14,
+    paddingHorizontal: 2,
+  },
+  ruleText: {
+    fontFamily: FONTS.semiBold,
+    fontSize: 11,
+    color: COLORS.slateGray,
+  },
+  ruleTextOk: {
+    color: COLORS.emeraldLeaf,
   },
   bracketRow: {
     flexDirection: 'row',

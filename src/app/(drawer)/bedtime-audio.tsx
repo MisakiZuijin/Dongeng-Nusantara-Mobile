@@ -4,7 +4,15 @@ import { useNavigation, useRouter } from 'expo-router';
 import type { DrawerNavigationProp } from 'expo-router/drawer';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type GestureResponderEvent,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StoryArtwork } from '@/components/StoryArtwork';
 import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
@@ -28,9 +36,10 @@ export default function BedtimeAudioScreen() {
   const currentTrackIndex = useAudioStore((s) => s.currentTrackIndex);
   const isPlaying = useAudioStore((s) => s.isPlaying);
   const isShuffle = useAudioStore((s) => s.isShuffle);
+  const volume = useAudioStore((s) => s.volume);
   const sleepTimerMinutes = useAudioStore((s) => s.sleepTimerMinutes);
   const remainingSeconds = useAudioStore((s) => s.remainingSeconds);
-  const positionSeconds = useAudioStore((s) => s.positionSeconds);
+  const elapsedSeconds = useAudioStore((s) => s.elapsedSeconds);
   const durationSeconds = useAudioStore((s) => s.durationSeconds);
 
   const togglePlayPause = useAudioStore((s) => s.togglePlayPause);
@@ -38,15 +47,37 @@ export default function BedtimeAudioScreen() {
   const prevTrack = useAudioStore((s) => s.prevTrack);
   const toggleShuffle = useAudioStore((s) => s.toggleShuffle);
   const setSleepTimer = useAudioStore((s) => s.setSleepTimer);
+  const setVolume = useAudioStore((s) => s.setVolume);
   const playTrackByIndex = useAudioStore((s) => s.playTrackByIndex);
+  const requestSeek = useAudioStore((s) => s.requestSeek);
 
   const [queueOpen, setQueueOpen] = useState(false);
+  const [barWidth, setBarWidth] = useState(280);
 
   const currentTrack = tracks[currentTrackIndex];
   const nextTrackItem =
     tracks.length > 0 ? tracks[(currentTrackIndex + 1) % tracks.length] : null;
-  const effectiveDuration = Math.max(durationSeconds, 4);
-  const progressRatio = Math.min(1, positionSeconds / effectiveDuration);
+
+  // Coherent progress bar: tracks sleep timer progress when timer active, or track listening duration
+  const totalDisplaySeconds =
+    sleepTimerMinutes > 0
+      ? sleepTimerMinutes * 60
+      : currentTrack?.durationSeconds ?? 900;
+  const currentDisplaySeconds =
+    sleepTimerMinutes > 0 && remainingSeconds > 0
+      ? Math.max(0, totalDisplaySeconds - remainingSeconds)
+      : elapsedSeconds;
+  const progressRatio = Math.min(
+    1,
+    currentDisplaySeconds / Math.max(1, totalDisplaySeconds)
+  );
+
+  const handleSeekBarPress = (e: GestureResponderEvent) => {
+    const locX = e.nativeEvent.locationX ?? 0;
+    const ratio = Math.max(0, Math.min(1, locX / Math.max(1, barWidth)));
+    const loopDur = Math.max(1, durationSeconds || 10);
+    requestSeek(ratio * loopDur);
+  };
 
   return (
     <LinearGradient
@@ -137,27 +168,68 @@ export default function BedtimeAudioScreen() {
           </View>
         </View>
 
-        {/* Progress Bar */}
+        {/* Interactive Progress Bar */}
         <View style={styles.progressSection}>
-          <View style={styles.progressTrack}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${Math.max(6, Math.round(progressRatio * 100))}%` },
-              ]}
-            />
-          </View>
+          <Pressable
+            onPress={handleSeekBarPress}
+            onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
+            style={styles.progressTouchWrap}
+            accessibilityLabel="Geser Posisi Audio"
+          >
+            <View style={styles.progressTrack}>
+              <View
+                style={[
+                  styles.progressFill,
+                  {
+                    width: `${Math.max(
+                      isPlaying ? 4 : 0,
+                      Math.round(progressRatio * 100)
+                    )}%`,
+                  },
+                ]}
+              />
+            </View>
+          </Pressable>
           <View style={styles.timeRow}>
-            <Text style={styles.timeText}>{formatClock(positionSeconds)}</Text>
+            <Text style={styles.timeText}>{formatClock(currentDisplaySeconds)}</Text>
             <Text style={styles.timeText}>
-              {formatClock(currentTrack?.durationSeconds ?? effectiveDuration)}
+              {sleepTimerMinutes > 0
+                ? `Target ${formatClock(totalDisplaySeconds)}`
+                : `Loop • ${formatClock(totalDisplaySeconds)}`}
             </Text>
           </View>
         </View>
 
+        {/* Volume Control */}
+        <View style={styles.volumeRow}>
+          <Pressable
+            onPress={() => setVolume(volume - 0.15)}
+            hitSlop={10}
+            accessibilityLabel="Kecilkan Volume"
+          >
+            <MaterialIcons name="volume-down" size={20} color={COLORS.warmCream} />
+          </Pressable>
+          <View style={styles.volumeTrack}>
+            <View
+              style={[
+                styles.volumeFill,
+                { width: `${Math.round(volume * 100)}%` },
+              ]}
+            />
+          </View>
+          <Pressable
+            onPress={() => setVolume(volume + 0.15)}
+            hitSlop={10}
+            accessibilityLabel="Besarkan Volume"
+          >
+            <MaterialIcons name="volume-up" size={20} color={COLORS.warmCream} />
+          </Pressable>
+          <Text style={styles.volumeText}>{Math.round(volume * 100)}%</Text>
+        </View>
+
         {/* Player Controls */}
         <View style={styles.controlsRow}>
-          <Pressable onPress={toggleShuffle} hitSlop={12}>
+          <Pressable onPress={toggleShuffle} hitSlop={12} accessibilityLabel="Acak Trek">
             <MaterialIcons
               name="shuffle"
               size={24}
@@ -165,7 +237,7 @@ export default function BedtimeAudioScreen() {
             />
           </Pressable>
 
-          <Pressable onPress={prevTrack} hitSlop={12}>
+          <Pressable onPress={prevTrack} hitSlop={12} accessibilityLabel="Trek Sebelumnya">
             <MaterialIcons name="skip-previous" size={34} color={COLORS.warmCream} />
           </Pressable>
 
@@ -181,7 +253,7 @@ export default function BedtimeAudioScreen() {
             />
           </Pressable>
 
-          <Pressable onPress={nextTrack} hitSlop={12}>
+          <Pressable onPress={nextTrack} hitSlop={12} accessibilityLabel="Trek Berikutnya">
             <MaterialIcons name="skip-next" size={34} color={COLORS.warmCream} />
           </Pressable>
 
@@ -307,21 +379,21 @@ const styles = StyleSheet.create({
   },
   playerCenter: {
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
   },
   artworkCard: {
-    width: 260,
-    height: 164,
+    width: 248,
+    height: 152,
     borderRadius: RADIUS.lg,
     borderWidth: 2,
     borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   trackTitle: {
     fontFamily: FONTS.extraBold,
-    fontSize: 22,
+    fontSize: 21,
     color: COLORS.warmCreamAlt,
     textAlign: 'center',
-    marginTop: 6,
+    marginTop: 4,
   },
   trackDesc: {
     fontFamily: FONTS.regular,
@@ -333,8 +405,7 @@ const styles = StyleSheet.create({
   },
   timerRow: {
     alignItems: 'center',
-    gap: 8,
-    marginTop: 4,
+    gap: 6,
   },
   timerLabel: {
     fontFamily: FONTS.semiBold,
@@ -370,8 +441,10 @@ const styles = StyleSheet.create({
   progressSection: {
     width: '100%',
     maxWidth: 320,
-    gap: 6,
-    marginTop: 6,
+    gap: 4,
+  },
+  progressTouchWrap: {
+    paddingVertical: 6,
   },
   progressTrack: {
     width: '100%',
@@ -394,17 +467,43 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: 'rgba(255, 249, 240, 0.72)',
   },
+  volumeRow: {
+    width: '100%',
+    maxWidth: 260,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  volumeTrack: {
+    flex: 1,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    overflow: 'hidden',
+  },
+  volumeFill: {
+    height: '100%',
+    borderRadius: 3,
+    backgroundColor: COLORS.goldenAccent,
+  },
+  volumeText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    color: COLORS.goldenAccent,
+    width: 34,
+    textAlign: 'right',
+  },
   controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 24,
-    marginTop: 6,
+    marginTop: 2,
   },
   playBigBtn: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
+    width: 66,
+    height: 66,
+    borderRadius: 33,
     backgroundColor: COLORS.sunsetOrange,
     alignItems: 'center',
     justifyContent: 'center',
@@ -414,7 +513,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    padding: 16,
+    padding: 15,
     borderRadius: RADIUS.lg,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderWidth: 1,

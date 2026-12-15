@@ -5,6 +5,9 @@ import {
   toggleStoryOffline,
   upsertReadingProgress,
 } from '@/db/database';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { pushReadingProgressToCloud } from '@/lib/supabaseSync';
+import { useSessionStore } from '@/store/useSessionStore';
 import type { IslandName, StoryWithProgress } from '@/types/models';
 
 export type BookshelfTab = 'all' | 'favorites' | 'completed';
@@ -31,6 +34,7 @@ interface LibraryState {
     isCompleted: boolean
   ) => Promise<void>;
   toggleOffline: (storyId: string, profileId: string) => Promise<void>;
+  resetLibrary: () => void;
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
@@ -55,19 +59,44 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   toggleFavorite: async (profileId: string, storyId: string) => {
     const target = get().stories.find((s) => s.id === storyId);
     const nextFav = !(target?.isFavorite ?? false);
+    const currentPage = target?.currentPage ?? 1;
     const totalPages = target?.totalPages ?? 1;
+    const isCompleted = target?.isCompleted ?? false;
+    const updatedAt = new Date().toISOString();
 
     set({
       stories: get().stories.map((s) =>
-        s.id === storyId ? { ...s, isFavorite: nextFav } : s
+        s.id === storyId ? { ...s, isFavorite: nextFav, updatedAt } : s
       ),
     });
 
     await toggleStoryFavorite(profileId, storyId, nextFav, totalPages);
+
+    const session = useSessionStore.getState();
+    if (
+      isSupabaseConfigured &&
+      session.sessionMode === 'account' &&
+      session.activeAccountId
+    ) {
+      const synced = await pushReadingProgressToCloud(session.activeAccountId, {
+        profileId,
+        storyId,
+        currentPage,
+        totalPages,
+        isFavorite: nextFav,
+        isCompleted,
+        updatedAt,
+      });
+      session.markCloudSynced(synced);
+    }
   },
 
   saveProgress: async (profileId, storyId, currentPage, totalPages, isCompleted) => {
+    const target = get().stories.find((s) => s.id === storyId);
+    const mergedCompleted = Boolean(target?.isCompleted || isCompleted);
+    const isFavorite = Boolean(target?.isFavorite);
     const updatedAt = new Date().toISOString();
+
     set({
       stories: get().stories.map((s) =>
         s.id === storyId
@@ -75,7 +104,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
               ...s,
               currentPage,
               totalPages,
-              isCompleted: s.isCompleted || isCompleted,
+              isCompleted: mergedCompleted,
               updatedAt,
             }
           : s
@@ -86,8 +115,26 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       storyId,
       currentPage,
       totalPages,
-      isCompleted,
+      isCompleted: mergedCompleted,
     });
+
+    const session = useSessionStore.getState();
+    if (
+      isSupabaseConfigured &&
+      session.sessionMode === 'account' &&
+      session.activeAccountId
+    ) {
+      const synced = await pushReadingProgressToCloud(session.activeAccountId, {
+        profileId,
+        storyId,
+        currentPage,
+        totalPages,
+        isFavorite,
+        isCompleted: mergedCompleted,
+        updatedAt,
+      });
+      session.markCloudSynced(synced);
+    }
   },
 
   toggleOffline: async (storyId: string, profileId: string) => {
@@ -96,4 +143,14 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     await toggleStoryOffline(storyId, nextOffline);
     await get().loadStories(profileId);
   },
+
+  resetLibrary: () =>
+    set({
+      stories: [],
+      isLoading: false,
+      selectedIsland: 'Semua',
+      searchQuery: '',
+      bookshelfTab: 'all',
+      sortOrder: 'recent',
+    }),
 }));

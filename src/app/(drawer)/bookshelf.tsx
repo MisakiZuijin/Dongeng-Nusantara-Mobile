@@ -36,11 +36,13 @@ export default function BookshelfScreen() {
   }, [activeProfile?.id, loadStories]);
 
   const continueStory = useMemo(() => {
-    return (
-      stories.find((s) => !s.isCompleted && s.currentPage > 1) ??
-      stories[0] ??
-      null
-    );
+    const inProgress = stories
+      .filter((s) => !s.isCompleted && s.currentPage > 1)
+      .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+    if (inProgress.length > 0) return inProgress[0];
+
+    const unfinished = stories.filter((s) => !s.isCompleted);
+    return unfinished[0] ?? stories[0] ?? null;
   }, [stories]);
 
   const counts = useMemo(
@@ -61,7 +63,11 @@ export default function BookshelfScreen() {
     if (sortOrder === 'title') {
       return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
     }
-    return filtered;
+    return [...filtered].sort((a, b) => {
+      const timeCmp = (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '');
+      if (timeCmp !== 0) return timeCmp;
+      return Number(b.isFeatured) - Number(a.isFeatured);
+    });
   }, [stories, bookshelfTab, sortOrder]);
 
   const gridRows = useMemo(() => {
@@ -215,7 +221,7 @@ export default function BookshelfScreen() {
               hitSlop={8}
             >
               <Text style={styles.sortLink}>
-                {sortOrder === 'title' ? 'Urutan: A–Z' : 'Urutkan'}
+                {sortOrder === 'title' ? 'Urutan: A–Z' : 'Urutan: Terbaru'}
               </Text>
             </Pressable>
           </View>
