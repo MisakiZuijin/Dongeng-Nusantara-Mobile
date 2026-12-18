@@ -204,6 +204,7 @@ export default function HomeDashboardScreen() {
               <View style={styles.heroMidRow}>
                 <StoryArtwork
                   artworkKey={featuredStory.artworkKey}
+                  imageUrl={featuredStory.coverImageUrl}
                   style={styles.heroThumb}
                   size="sm"
                 />

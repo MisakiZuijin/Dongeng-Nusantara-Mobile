@@ -17,6 +17,11 @@ import type {
   ProfileReadingSummary,
   PublicParentAccount,
   ReadingProgress,
+  SceneActorType,
+  SceneAmbientTheme,
+  SceneCameraPreset,
+  Story,
+  StoryAnimationCue,
   StoryArtworkKey,
   StoryHotspot,
   StoryPage,
@@ -127,7 +132,7 @@ export async function initDatabase(): Promise<void> {
         );
       `);
 
-      // Ensure legacy profiles tables gain account_id before querying it
+      // Ensure legacy tables gain new columns before querying
       const profileCols = await db.getAllAsync<{ name: string }>(
         'PRAGMA table_info(profiles)'
       );
@@ -135,6 +140,46 @@ export async function initDatabase(): Promise<void> {
         await db.execAsync(
           `ALTER TABLE profiles ADD COLUMN account_id TEXT NOT NULL DEFAULT '${GUEST_ACCOUNT_ID}'`
         );
+      }
+
+      const storyCols = await db.getAllAsync<{ name: string }>(
+        'PRAGMA table_info(stories)'
+      );
+      if (!storyCols.some((c) => c.name === 'cover_image_url')) {
+        await db.execAsync('ALTER TABLE stories ADD COLUMN cover_image_url TEXT');
+      }
+      if (!storyCols.some((c) => c.name === 'bgm_key')) {
+        await db.execAsync("ALTER TABLE stories ADD COLUMN bgm_key TEXT DEFAULT 'bgm_timun_mas'");
+      }
+      if (!storyCols.some((c) => c.name === 'bgm_audio_url')) {
+        await db.execAsync('ALTER TABLE stories ADD COLUMN bgm_audio_url TEXT');
+      }
+
+      const pageCols = await db.getAllAsync<{ name: string }>(
+        'PRAGMA table_info(story_pages)'
+      );
+      for (const colDef of [
+        ['image_url', 'TEXT'],
+        ['cue_image_url', 'TEXT'],
+        ['narration_audio_url', 'TEXT'],
+        ['ambient_theme', 'TEXT'],
+        ['camera_preset', 'TEXT'],
+        ['scene_actor', 'TEXT'],
+        ['tap_cue_json', 'TEXT'],
+      ]) {
+        if (!pageCols.some((c) => c.name === colDef[0])) {
+          await db.execAsync(`ALTER TABLE story_pages ADD COLUMN ${colDef[0]} ${colDef[1]}`);
+        }
+      }
+
+      const trackCols = await db.getAllAsync<{ name: string }>(
+        'PRAGMA table_info(bedtime_tracks)'
+      );
+      if (!trackCols.some((c) => c.name === 'cover_image_url')) {
+        await db.execAsync('ALTER TABLE bedtime_tracks ADD COLUMN cover_image_url TEXT');
+      }
+      if (!trackCols.some((c) => c.name === 'audio_url')) {
+        await db.execAsync('ALTER TABLE bedtime_tracks ADD COLUMN audio_url TEXT');
       }
 
       const seeded = await getMeta('is_seeded');
@@ -730,6 +775,9 @@ interface StoryJoinRow {
   synopsis: string;
   moral_message: string;
   artwork_key: string;
+  cover_image_url: string | null;
+  bgm_key: string | null;
+  bgm_audio_url: string | null;
   is_offline_downloaded: number;
   current_page: number | null;
   total_pages: number | null;
@@ -743,26 +791,146 @@ function mapStoryWithProgress(row: StoryJoinRow): StoryWithProgress {
   const canonical = SEED_STORY_BY_ID.get(row.id);
   return {
     id: row.id,
-    slug: canonical?.slug ?? row.slug,
-    title: canonical?.title ?? row.title,
-    island: (canonical?.island ?? row.island) as Exclude<IslandName, 'Semua'>,
-    province: canonical?.province ?? row.province,
-    durationMinutes: canonical?.durationMinutes ?? row.duration_minutes,
-    ageMin: canonical?.ageMin ?? row.age_min,
-    ageMax: canonical?.ageMax ?? row.age_max,
-    isInteractive: canonical?.isInteractive ?? row.is_interactive === 1,
-    isFeatured: canonical?.isFeatured ?? row.is_featured === 1,
-    narratorName: canonical?.narratorName ?? row.narrator_name,
-    synopsis: canonical?.synopsis ?? row.synopsis,
-    moralMessage: canonical?.moralMessage ?? row.moral_message,
-    artworkKey: (canonical?.artworkKey ?? row.artwork_key) as StoryArtworkKey,
+    slug: row.slug || canonical?.slug || row.id,
+    title: row.title || canonical?.title || row.id,
+    island: (row.island || canonical?.island || 'Jawa') as Exclude<IslandName, 'Semua'>,
+    province: row.province || canonical?.province || '',
+    durationMinutes: row.duration_minutes ?? canonical?.durationMinutes ?? 5,
+    ageMin: row.age_min ?? canonical?.ageMin ?? 4,
+    ageMax: row.age_max ?? canonical?.ageMax ?? 10,
+    isInteractive: row.is_interactive === 1,
+    isFeatured: row.is_featured === 1,
+    narratorName: row.narrator_name || canonical?.narratorName || 'Narator Nusantara',
+    synopsis: row.synopsis || canonical?.synopsis || '',
+    moralMessage: row.moral_message || canonical?.moralMessage || '',
+    artworkKey: (row.artwork_key || canonical?.artworkKey || 'custom') as StoryArtworkKey,
+    coverImageUrl: row.cover_image_url ?? null,
+    bgmKey: row.bgm_key ?? null,
+    bgmAudioUrl: row.bgm_audio_url ?? null,
     isOfflineDownloaded: row.is_offline_downloaded === 1,
     currentPage: row.current_page ?? 1,
-    totalPages: row.total_pages ?? Math.max(row.page_count, 1),
+    totalPages: Math.max(row.page_count, row.total_pages ?? 1, 1),
     isFavorite: row.is_favorite === 1,
     isCompleted: row.is_completed === 1,
     updatedAt: row.updated_at,
   };
+}
+
+export async function mergeCloudCatalog(
+  stories: Story[],
+  storyPages: StoryPage[],
+  bedtimeTracks: BedtimeTrack[]
+): Promise<void> {
+  const db = await getDb();
+  if (stories.length > 0) {
+    const existingRows = await db.getAllAsync<{ id: string; is_offline_downloaded: number }>(
+      'SELECT id, is_offline_downloaded FROM stories'
+    );
+    const offlineMap = new Map(existingRows.map((r) => [r.id, r.is_offline_downloaded === 1]));
+    const incomingIds = new Set(stories.map((s) => s.id));
+
+    for (const old of existingRows) {
+      if (!incomingIds.has(old.id)) {
+        await db.runAsync('DELETE FROM stories WHERE id = ?', old.id);
+      }
+    }
+
+    for (const s of stories) {
+      const keepOffline = offlineMap.has(s.id)
+        ? offlineMap.get(s.id)
+        : SEED_STORY_BY_ID.get(s.id)?.isOfflineDownloaded ?? false;
+      await db.runAsync(
+        `INSERT INTO stories (
+           id, slug, title, island, province, duration_minutes, age_min, age_max,
+           is_interactive, is_featured, narrator_name, synopsis, moral_message,
+           artwork_key, cover_image_url, bgm_key, bgm_audio_url, is_offline_downloaded
+         )
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           slug = excluded.slug,
+           title = excluded.title,
+           island = excluded.island,
+           province = excluded.province,
+           duration_minutes = excluded.duration_minutes,
+           age_min = excluded.age_min,
+           age_max = excluded.age_max,
+           is_interactive = excluded.is_interactive,
+           is_featured = excluded.is_featured,
+           narrator_name = excluded.narrator_name,
+           synopsis = excluded.synopsis,
+           moral_message = excluded.moral_message,
+           artwork_key = excluded.artwork_key,
+           cover_image_url = excluded.cover_image_url,
+           bgm_key = excluded.bgm_key,
+           bgm_audio_url = excluded.bgm_audio_url`,
+        s.id,
+        s.slug,
+        s.title,
+        s.island,
+        s.province,
+        s.durationMinutes,
+        s.ageMin,
+        s.ageMax,
+        s.isInteractive ? 1 : 0,
+        s.isFeatured ? 1 : 0,
+        s.narratorName,
+        s.synopsis,
+        s.moralMessage,
+        s.artworkKey,
+        s.coverImageUrl ?? null,
+        s.bgmKey ?? 'bgm_timun_mas',
+        s.bgmAudioUrl ?? null,
+        keepOffline ? 1 : 0
+      );
+    }
+  }
+
+  if (storyPages.length > 0) {
+    await db.runAsync('DELETE FROM story_pages');
+    for (const pg of storyPages) {
+      await db.runAsync(
+        `INSERT INTO story_pages (
+           id, story_id, page_number, artwork_key, text, highlight_phrase, hotspots_json,
+           image_url, cue_image_url, narration_audio_url, ambient_theme, camera_preset, scene_actor, tap_cue_json
+         )
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        pg.id,
+        pg.storyId,
+        pg.pageNumber,
+        pg.artworkKey,
+        pg.text,
+        pg.highlightPhrase ?? '',
+        JSON.stringify(pg.hotspots ?? []),
+        pg.imageUrl ?? null,
+        pg.cueImageUrl ?? null,
+        pg.narrationAudioUrl ?? null,
+        pg.ambientTheme ?? null,
+        pg.cameraPreset ?? null,
+        pg.sceneActor ?? null,
+        pg.tapCue ? JSON.stringify(pg.tapCue) : null
+      );
+    }
+  }
+
+  if (bedtimeTracks.length > 0) {
+    for (const t of bedtimeTracks) {
+      await db.runAsync(
+        `INSERT OR REPLACE INTO bedtime_tracks (
+           id, title, category, description, duration_seconds, artwork_key, audio_key, cover_image_url, audio_url
+         )
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        t.id,
+        t.title,
+        t.category,
+        t.description,
+        t.durationSeconds,
+        t.artworkKey,
+        t.audioKey,
+        t.coverImageUrl ?? null,
+        t.audioUrl ?? null
+      );
+    }
+  }
 }
 
 export async function getStoriesWithProgress(profileId: string): Promise<StoryWithProgress[]> {
@@ -815,6 +983,13 @@ interface StoryPageRow {
   text: string;
   highlight_phrase: string | null;
   hotspots_json: string;
+  image_url?: string | null;
+  cue_image_url?: string | null;
+  narration_audio_url?: string | null;
+  ambient_theme?: string | null;
+  camera_preset?: string | null;
+  scene_actor?: string | null;
+  tap_cue_json?: string | null;
 }
 
 export async function getStoryPages(storyId: string): Promise<StoryPage[]> {
@@ -830,19 +1005,30 @@ export async function getStoryPages(storyId: string): Promise<StoryPage[]> {
     } catch {
       hotspots = [];
     }
+    let parsedTapCue: StoryAnimationCue | undefined;
+    if (row.tap_cue_json) {
+      try {
+        parsedTapCue = JSON.parse(row.tap_cue_json) as StoryAnimationCue;
+      } catch {
+        parsedTapCue = undefined;
+      }
+    }
     const seedMeta = SEED_PAGE_META_BY_ID.get(row.id);
     return {
       id: row.id,
       storyId: row.story_id,
       pageNumber: row.page_number,
       artworkKey: row.artwork_key as StoryArtworkKey,
+      imageUrl: row.image_url ?? null,
+      cueImageUrl: row.cue_image_url ?? null,
+      narrationAudioUrl: row.narration_audio_url ?? null,
       text: row.text,
       highlightPhrase: row.highlight_phrase,
       hotspots,
-      ambientTheme: seedMeta?.ambientTheme,
-      cameraPreset: seedMeta?.cameraPreset,
-      sceneActor: seedMeta?.sceneActor,
-      tapCue: seedMeta?.tapCue,
+      ambientTheme: (row.ambient_theme as SceneAmbientTheme | null) ?? seedMeta?.ambientTheme,
+      cameraPreset: (row.camera_preset as SceneCameraPreset | null) ?? seedMeta?.cameraPreset,
+      sceneActor: (row.scene_actor as SceneActorType | null) ?? seedMeta?.sceneActor,
+      tapCue: parsedTapCue ?? seedMeta?.tapCue,
       segments: seedMeta?.segments ?? [],
     };
   });

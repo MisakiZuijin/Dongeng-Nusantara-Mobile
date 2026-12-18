@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Image } from 'expo-image';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
@@ -29,7 +29,7 @@ function makeResetChallenge() {
 
 export default function SignInScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ email?: string; info?: string }>();
+  const params = useLocalSearchParams<{ email?: string; info?: string; mode?: string }>();
   const insets = useSafeAreaInsets();
   const loginWithAccount = useSessionStore((s) => s.loginWithAccount);
   const loginAsGuest = useSessionStore((s) => s.loginAsGuest);
@@ -39,6 +39,9 @@ export default function SignInScreen() {
   const isSupabaseEnabled = useSessionStore((s) => s.isSupabaseEnabled);
   const resetLibrary = useLibraryStore((s) => s.resetLibrary);
 
+  const [loginMode, setLoginMode] = useState<'user' | 'admin'>(
+    params.mode === 'admin' ? 'admin' : 'user'
+  );
   const [email, setEmail] = useState(
     (typeof params.email === 'string' && params.email) || lastLoginEmail || ''
   );
@@ -62,10 +65,27 @@ export default function SignInScreen() {
   const [resetSaving, setResetSaving] = useState(false);
 
   useEffect(() => {
-    if (!email && lastLoginEmail) {
+    if (params.mode === 'admin') {
+      setLoginMode('admin');
+    } else if (params.mode === 'user') {
+      setLoginMode('user');
+    }
+  }, [params.mode]);
+
+  useEffect(() => {
+    if (!email && lastLoginEmail && loginMode === 'user') {
       setEmail(lastLoginEmail);
     }
-  }, [lastLoginEmail, email]);
+  }, [lastLoginEmail, email, loginMode]);
+
+  const switchLoginMode = (nextMode: 'user' | 'admin') => {
+    if (nextMode === loginMode) return;
+    setLoginMode(nextMode);
+    setErrorText(null);
+    setErrorCode(null);
+    setInfoBanner(null);
+    setPassword('');
+  };
 
   const handleLogin = async () => {
     if (submitting) return;
@@ -86,7 +106,9 @@ export default function SignInScreen() {
 
     setSubmitting(true);
     try {
-      const result = await loginWithAccount(email, password);
+      const result = await loginWithAccount(email, password, {
+        expectedRole: loginMode,
+      });
       if (!result.ok) {
         setErrorText(result.message);
         setErrorCode(result.code);
@@ -94,7 +116,11 @@ export default function SignInScreen() {
       }
       resetLibrary();
       setPassword('');
-      router.replace('/profile-picker');
+      if (result.role === 'admin' || loginMode === 'admin') {
+        router.replace('/(admin)/dashboard' as Href);
+      } else {
+        router.replace('/profile-picker');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -197,30 +223,120 @@ export default function SignInScreen() {
             <MaterialIcons name="arrow-back" size={20} color={COLORS.midnightBlue} />
           </Pressable>
 
-          <View style={styles.portalPill}>
-            <MaterialIcons name="family-restroom" size={16} color={COLORS.goldenYellow} />
-            <Text style={styles.portalText}>Portal Orang Tua</Text>
+          <View
+            style={[
+              styles.portalPill,
+              loginMode === 'admin' && styles.portalPillAdmin,
+            ]}
+          >
+            <MaterialIcons
+              name={loginMode === 'admin' ? 'verified-user' : 'family-restroom'}
+              size={15}
+              color={loginMode === 'admin' ? COLORS.goldenAccent : COLORS.goldenYellow}
+            />
+            <Text
+              style={[
+                styles.portalText,
+                loginMode === 'admin' && styles.portalTextAdmin,
+              ]}
+            >
+              {loginMode === 'admin' ? 'Portal Admin • Supabase' : 'Portal Orang Tua'}
+            </Text>
           </View>
         </View>
 
         <View style={styles.hero}>
-          <View style={styles.owlCard}>
-            <Image
-              source={require('../../../assets/images/signin_owl.png')}
-              style={styles.owlImage}
-              contentFit="cover"
-            />
+          <View
+            style={[
+              styles.owlCard,
+              loginMode === 'admin' && styles.adminShieldCard,
+            ]}
+          >
+            {loginMode === 'admin' ? (
+              <MaterialIcons
+                name="admin-panel-settings"
+                size={52}
+                color={COLORS.goldenAccent}
+              />
+            ) : (
+              <Image
+                source={require('../../../assets/images/signin_owl.png')}
+                style={styles.owlImage}
+                contentFit="cover"
+              />
+            )}
           </View>
-          <Text style={styles.title}>Masuk Akun Keluarga</Text>
+          <Text style={styles.title}>
+            {loginMode === 'admin' ? 'Masuk Panel Admin' : 'Masuk Akun Keluarga'}
+          </Text>
           <Text style={styles.subtitle}>
-            {isSupabaseEnabled
+            {loginMode === 'admin'
+              ? 'Akses khusus akun Admin terdaftar untuk mengelola katalog cerita, halaman, ilustrasi, dan audio dongeng di Supabase.'
+              : isSupabaseEnabled
               ? 'Masuk dengan Supabase Cloud agar profil anak, favorit, dan progres membaca tersinkron aman di semua perangkat.'
               : 'Simpan profil anak, favorit, dan progres membaca secara terpisah dan aman di perangkat ini.'}
           </Text>
         </View>
 
-        <View style={[styles.formCard, SHADOWS.card]}>
-          {savedAccounts.length > 0 ? (
+        {/* Role Switcher: User Keluarga vs Admin */}
+        <View style={styles.roleSwitchBar}>
+          <Pressable
+            onPress={() => switchLoginMode('user')}
+            accessibilityRole="button"
+            accessibilityLabel="Masuk Keluarga"
+            style={[
+              styles.roleSwitchTab,
+              loginMode === 'user' && styles.roleSwitchTabUserActive,
+            ]}
+          >
+            <MaterialIcons
+              name="family-restroom"
+              size={16}
+              color={loginMode === 'user' ? COLORS.white : COLORS.slateGray}
+            />
+            <Text
+              style={[
+                styles.roleSwitchText,
+                loginMode === 'user' && styles.roleSwitchTextActive,
+              ]}
+            >
+              Masuk Keluarga
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => switchLoginMode('admin')}
+            accessibilityRole="button"
+            accessibilityLabel="Masuk Admin"
+            style={[
+              styles.roleSwitchTab,
+              loginMode === 'admin' && styles.roleSwitchTabAdminActive,
+            ]}
+          >
+            <MaterialIcons
+              name="admin-panel-settings"
+              size={16}
+              color={loginMode === 'admin' ? COLORS.goldenAccent : COLORS.slateGray}
+            />
+            <Text
+              style={[
+                styles.roleSwitchText,
+                loginMode === 'admin' && styles.roleSwitchTextAdminActive,
+              ]}
+            >
+              Masuk Admin
+            </Text>
+          </Pressable>
+        </View>
+
+        <View
+          style={[
+            styles.formCard,
+            SHADOWS.card,
+            loginMode === 'admin' && styles.formCardAdmin,
+          ]}
+        >
+          {loginMode === 'user' && savedAccounts.length > 0 ? (
             <View style={styles.savedAccountsBlock}>
               <Text style={styles.savedAccountsLabel}>Akun tersimpan di perangkat:</Text>
               <ScrollView
@@ -277,7 +393,7 @@ export default function SignInScreen() {
               <MaterialIcons name="error-outline" size={18} color="#C0392B" />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={styles.errorBannerText}>{errorText}</Text>
-                {errorCode === 'ACCOUNT_NOT_FOUND' ? (
+                {errorCode === 'ACCOUNT_NOT_FOUND' && loginMode === 'user' ? (
                   <Pressable
                     onPress={() =>
                       router.push({
@@ -292,12 +408,28 @@ export default function SignInScreen() {
                     </Text>
                   </Pressable>
                 ) : null}
+                {errorCode === 'ROLE_MISMATCH' ? (
+                  <Pressable
+                    onPress={() =>
+                      switchLoginMode(loginMode === 'admin' ? 'user' : 'admin')
+                    }
+                    hitSlop={6}
+                  >
+                    <Text style={styles.errorActionLink}>
+                      {loginMode === 'admin'
+                        ? 'Pindah ke Tab Masuk Keluarga →'
+                        : 'Pindah ke Tab Masuk Admin →'}
+                    </Text>
+                  </Pressable>
+                ) : null}
               </View>
             </View>
           ) : null}
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Email Orang Tua</Text>
+            <Text style={styles.label}>
+              {loginMode === 'admin' ? 'Email Admin' : 'Email Orang Tua'}
+            </Text>
             <View
               style={[
                 styles.inputBox,
@@ -318,7 +450,11 @@ export default function SignInScreen() {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                placeholder="contoh: bunda@keluarga.id"
+                placeholder={
+                  loginMode === 'admin'
+                    ? 'contoh: admin.dongengnusantara@gmail.com'
+                    : 'contoh: bunda@keluarga.id'
+                }
                 placeholderTextColor={COLORS.slateGrayLight}
                 style={styles.input}
                 returnKeyType="next"
@@ -350,7 +486,11 @@ export default function SignInScreen() {
                   }
                 }}
                 secureTextEntry={!showPassword}
-                placeholder="Masukkan kata sandi akun"
+                placeholder={
+                  loginMode === 'admin'
+                    ? 'Masukkan kata sandi Admin'
+                    : 'Masukkan kata sandi akun'
+                }
                 placeholderTextColor={COLORS.slateGrayLight}
                 style={styles.input}
                 onSubmitEditing={handleLogin}
@@ -371,41 +511,68 @@ export default function SignInScreen() {
           </View>
 
           <ButtonPrimary
-            label={submitting ? 'Memeriksa Akun...' : 'Masuk'}
+            label={
+              submitting
+                ? loginMode === 'admin'
+                  ? 'Memverifikasi Role Admin...'
+                  : 'Memeriksa Akun...'
+                : loginMode === 'admin'
+                ? 'Masuk ke Panel Admin'
+                : 'Masuk'
+            }
             onPress={handleLogin}
             disabled={submitting}
-            trailingIconName="arrow-forward"
+            trailingIconName={loginMode === 'admin' ? 'verified-user' : 'arrow-forward'}
             style={{ marginTop: 4 }}
           />
         </View>
 
-        <View style={styles.footer}>
-          <View style={styles.signupRow}>
-            <Text style={styles.signupPrompt}>Belum punya akun keluarga? </Text>
-            <Pressable
-              onPress={() =>
-                router.push({
-                  pathname: '/(auth)/sign-up',
-                  params: email.trim() ? { email: email.trim() } : {},
-                })
-              }
-              hitSlop={8}
-            >
-              <Text style={styles.signupLink}>Daftar Sekarang</Text>
+        {loginMode === 'user' ? (
+          <View style={styles.footer}>
+            <View style={styles.signupRow}>
+              <Text style={styles.signupPrompt}>Belum punya akun keluarga? </Text>
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: '/(auth)/sign-up',
+                    params: email.trim() ? { email: email.trim() } : {},
+                  })
+                }
+                hitSlop={8}
+              >
+                <Text style={styles.signupLink}>Daftar Sekarang</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>atau</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            <Pressable onPress={handleGuest} style={styles.guestBtn} hitSlop={8}>
+              <MaterialIcons name="explore" size={16} color={COLORS.sunsetOrange} />
+              <Text style={styles.guestText}>Lanjut sebagai Tamu (Tanpa Akun)</Text>
             </Pressable>
           </View>
-
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>atau</Text>
-            <View style={styles.dividerLine} />
+        ) : (
+          <View style={styles.footer}>
+            <View style={styles.adminNoticePill}>
+              <MaterialIcons name="shield" size={15} color={COLORS.midnightBlue} />
+              <Text style={styles.adminNoticeText}>
+                Halaman Admin & User dipisah oleh Middleware Role Guard.
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => switchLoginMode('user')}
+              style={styles.guestBtn}
+              hitSlop={8}
+            >
+              <MaterialIcons name="family-restroom" size={16} color={COLORS.midnightBlue} />
+              <Text style={styles.guestText}>Kembali ke Login Keluarga (User)</Text>
+            </Pressable>
           </View>
-
-          <Pressable onPress={handleGuest} style={styles.guestBtn} hitSlop={8}>
-            <MaterialIcons name="explore" size={16} color={COLORS.sunsetOrange} />
-            <Text style={styles.guestText}>Lanjut sebagai Tamu (Tanpa Akun)</Text>
-          </Pressable>
-        </View>
+        )}
       </ScrollView>
 
       {/* Reset Password Modal */}
@@ -565,10 +732,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
+  portalPillAdmin: {
+    backgroundColor: COLORS.midnightBlue,
+    borderColor: COLORS.midnightBlue,
+  },
   portalText: {
     fontFamily: FONTS.semiBold,
     fontSize: 12,
     color: COLORS.midnightBlue,
+  },
+  portalTextAdmin: {
+    color: COLORS.goldenAccent,
   },
   hero: {
     alignItems: 'center',
@@ -585,6 +759,64 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     marginBottom: 4,
+  },
+  adminShieldCard: {
+    backgroundColor: COLORS.midnightBlue,
+    borderColor: COLORS.goldenAccent,
+    borderWidth: 2,
+  },
+  roleSwitchBar: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.full,
+    padding: 4,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    gap: 4,
+  },
+  roleSwitchTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: RADIUS.full,
+  },
+  roleSwitchTabUserActive: {
+    backgroundColor: COLORS.sunsetOrange,
+  },
+  roleSwitchTabAdminActive: {
+    backgroundColor: COLORS.midnightBlue,
+  },
+  roleSwitchText: {
+    fontFamily: FONTS.bold,
+    fontSize: 12,
+    color: COLORS.slateGray,
+  },
+  roleSwitchTextActive: {
+    color: COLORS.white,
+  },
+  roleSwitchTextAdminActive: {
+    color: COLORS.goldenAccent,
+  },
+  formCardAdmin: {
+    borderColor: 'rgba(30, 34, 70, 0.25)',
+    borderWidth: 1.5,
+  },
+  adminNoticePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#EEF1FA',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: RADIUS.md,
+  },
+  adminNoticeText: {
+    fontFamily: FONTS.semiBold,
+    fontSize: 11,
+    color: COLORS.midnightBlue,
   },
   owlImage: {
     width: '100%',

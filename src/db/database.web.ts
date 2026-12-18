@@ -515,13 +515,51 @@ function buildStoryWithProgress(
 
   return {
     ...(canonical ?? story),
+    ...story,
+    artworkKey: story.artworkKey || canonical?.artworkKey || 'custom',
     isOfflineDownloaded: story.isOfflineDownloaded,
     currentPage: rp?.currentPage ?? 1,
-    totalPages: rp?.totalPages ?? Math.max(pageCount, 1),
+    totalPages: Math.max(pageCount, rp?.totalPages ?? 1, 1),
     isFavorite: rp?.isFavorite ?? false,
     isCompleted: rp?.isCompleted ?? false,
     updatedAt: rp?.updatedAt ?? null,
   };
+}
+
+export async function mergeCloudCatalog(
+  stories: Story[],
+  storyPages: StoryPage[],
+  bedtimeTracks: BedtimeTrack[]
+): Promise<void> {
+  const state = readState();
+  if (stories.length > 0) {
+    const offlineById = new Map(
+      state.stories.map((s) => [s.id, s.isOfflineDownloaded])
+    );
+    state.stories = stories.map((s) => ({
+      ...s,
+      isOfflineDownloaded: offlineById.has(s.id)
+        ? Boolean(offlineById.get(s.id))
+        : SEED_STORY_BY_ID.get(s.id)?.isOfflineDownloaded ?? false,
+    }));
+  }
+  if (storyPages.length > 0) {
+    state.storyPages = storyPages.map((pg) => {
+      const seedMeta = SEED_PAGE_META_BY_ID.get(pg.id);
+      return {
+        ...pg,
+        hotspots: pg.hotspots ? pg.hotspots.map((h) => ({ ...h })) : [],
+        segments:
+          pg.segments && pg.segments.length > 0
+            ? pg.segments.map((seg) => ({ ...seg }))
+            : seedMeta?.segments ?? [],
+      };
+    });
+  }
+  if (bedtimeTracks.length > 0) {
+    state.bedtimeTracks = bedtimeTracks.map((t) => ({ ...t }));
+  }
+  writeState(state);
 }
 
 export async function getStoriesWithProgress(

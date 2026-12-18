@@ -1,5 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useNavigation, useRouter } from 'expo-router';
+import { type Href, useNavigation, useRouter } from 'expo-router';
 import type { DrawerNavigationProp } from 'expo-router/drawer';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -43,6 +43,7 @@ export default function ParentSettingsScreen() {
   const parentEmail = useSessionStore((s) => s.parentEmail);
   const parentPin = useSessionStore((s) => s.parentPin);
   const sessionMode = useSessionStore((s) => s.sessionMode);
+  const isAdmin = useSessionStore((s) => s.isAdmin);
   const isSupabaseEnabled = useSessionStore((s) => s.isSupabaseEnabled);
   const cloudSyncStatus = useSessionStore((s) => s.cloudSyncStatus);
   const lastSyncedAt = useSessionStore((s) => s.lastSyncedAt);
@@ -367,6 +368,14 @@ export default function ParentSettingsScreen() {
                 <Text style={styles.accountName}>{parentName}</Text>
                 <Text style={styles.accountEmail}>{parentEmail}</Text>
               </View>
+
+              {isAdmin ? (
+                <ButtonPrimary
+                  label="Buka Panel Admin Dongeng"
+                  iconName="admin-panel-settings"
+                  onPress={() => router.navigate('/(drawer)/admin' as Href)}
+                />
+              ) : null}
 
               {isSupabaseEnabled ? (
                 <View style={styles.cloudSyncRow}>

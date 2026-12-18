@@ -174,6 +174,7 @@ export default function BookshelfScreen() {
             >
               <StoryArtwork
                 artworkKey={continueStory.artworkKey}
+                imageUrl={continueStory.coverImageUrl}
                 style={styles.continueThumb}
                 size="sm"
               />

@@ -130,6 +130,7 @@ export default function FavoritesScreen() {
             >
               <StoryArtwork
                 artworkKey={story.artworkKey}
+                imageUrl={story.coverImageUrl}
                 style={styles.thumb}
                 size="sm"
               />

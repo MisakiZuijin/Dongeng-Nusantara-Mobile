@@ -1,12 +1,16 @@
 import { create } from 'zustand';
 import {
   getStoriesWithProgress,
+  mergeCloudCatalog,
   toggleStoryFavorite,
   toggleStoryOffline,
   upsertReadingProgress,
 } from '@/db/database';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { pushReadingProgressToCloud } from '@/lib/supabaseSync';
+import {
+  pullCatalogFromCloud,
+  pushReadingProgressToCloud,
+} from '@/lib/supabaseSync';
 import { useSessionStore } from '@/store/useSessionStore';
 import type { IslandName, StoryWithProgress } from '@/types/models';
 
@@ -16,11 +20,14 @@ export type SortOrder = 'recent' | 'title';
 interface LibraryState {
   stories: StoryWithProgress[];
   isLoading: boolean;
+  isSyncingCatalog: boolean;
+  hasSyncedCatalogOnce: boolean;
   selectedIsland: IslandName;
   searchQuery: string;
   bookshelfTab: BookshelfTab;
   sortOrder: SortOrder;
   loadStories: (profileId: string) => Promise<void>;
+  syncCatalogFromCloud: (profileId?: string) => Promise<boolean>;
   setSelectedIsland: (island: IslandName) => void;
   setSearchQuery: (query: string) => void;
   setBookshelfTab: (tab: BookshelfTab) => void;
@@ -40,6 +47,8 @@ interface LibraryState {
 export const useLibraryStore = create<LibraryState>((set, get) => ({
   stories: [],
   isLoading: false,
+  isSyncingCatalog: false,
+  hasSyncedCatalogOnce: false,
   selectedIsland: 'Semua',
   searchQuery: '',
   bookshelfTab: 'all',
@@ -49,6 +58,41 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     set({ isLoading: true });
     const stories = await getStoriesWithProgress(profileId);
     set({ stories, isLoading: false });
+
+    // Pull latest stories & pages from Supabase once per session (picks up Admin additions automatically!)
+    if (isSupabaseConfigured && !get().hasSyncedCatalogOnce && !get().isSyncingCatalog) {
+      void get().syncCatalogFromCloud(profileId);
+    }
+  },
+
+  syncCatalogFromCloud: async (profileId?: string) => {
+    if (!isSupabaseConfigured) return false;
+    if (get().isSyncingCatalog) return false;
+    set({ isSyncingCatalog: true });
+    try {
+      const cloud = await pullCatalogFromCloud();
+      if (!cloud || cloud.stories.length === 0) {
+        set({ isSyncingCatalog: false, hasSyncedCatalogOnce: true });
+        return false;
+      }
+      await mergeCloudCatalog(
+        cloud.stories,
+        cloud.storyPages,
+        cloud.bedtimeTracks
+      );
+      const targetProfileId =
+        profileId || useSessionStore.getState().activeProfile?.id || '__admin__';
+      const refreshed = await getStoriesWithProgress(targetProfileId);
+      set({
+        stories: refreshed,
+        isSyncingCatalog: false,
+        hasSyncedCatalogOnce: true,
+      });
+      return true;
+    } catch {
+      set({ isSyncingCatalog: false });
+      return false;
+    }
   },
 
   setSelectedIsland: (island) => set({ selectedIsland: island }),
@@ -148,6 +192,8 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     set({
       stories: [],
       isLoading: false,
+      isSyncingCatalog: false,
+      hasSyncedCatalogOnce: false,
       selectedIsland: 'Semua',
       searchQuery: '',
       bookshelfTab: 'all',

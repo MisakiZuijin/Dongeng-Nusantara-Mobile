@@ -30,6 +30,7 @@ export function StoryCard({
       <View style={styles.imageWrap}>
         <StoryArtwork
           artworkKey={story.artworkKey}
+          imageUrl={story.coverImageUrl}
           badgeText={story.province}
           style={styles.artwork}
           size="md"

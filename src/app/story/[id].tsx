@@ -122,7 +122,12 @@ export default function StoryDetailScreen() {
 
       {/* Top 44% Hero Illustration */}
       <View style={styles.heroWrap}>
-        <StoryArtwork artworkKey={story.artworkKey} style={styles.heroArt} size="lg" />
+        <StoryArtwork
+          artworkKey={story.artworkKey}
+          imageUrl={story.coverImageUrl}
+          style={styles.heroArt}
+          size="lg"
+        />
 
         <View
           style={[

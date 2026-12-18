@@ -19,7 +19,8 @@ export type StoryArtworkKey =
   | 'nene-mallomo'
   | 'cendrawasih-papua'
   | 'gamelan'
-  | 'nature';
+  | 'nature'
+  | 'custom';
 
 export type SfxKey =
   | 'sfx_chime'
@@ -116,6 +117,8 @@ export type BedtimeAudioKey = 'lullaby_gamelan' | 'lullaby_nature';
 
 export type SessionMode = 'none' | 'guest' | 'account';
 
+export type UserRole = 'admin' | 'user' | 'guest' | null;
+
 export interface ParentAccount {
   id: string;
   name: string;
@@ -142,6 +145,7 @@ export type AuthErrorCode =
   | 'WRONG_PASSWORD'
   | 'WEAK_PASSWORD'
   | 'EMAIL_NOT_CONFIRMED'
+  | 'ROLE_MISMATCH'
   | 'NETWORK_ERROR'
   | 'NOT_AUTHENTICATED'
   | 'UNKNOWN';
@@ -150,6 +154,7 @@ export type AuthResult =
   | {
       ok: true;
       account?: PublicParentAccount;
+      role?: Exclude<UserRole, null>;
       needsEmailConfirmation?: boolean;
       infoMessage?: string;
     }
@@ -191,6 +196,9 @@ export interface Story {
   synopsis: string;
   moralMessage: string;
   artworkKey: StoryArtworkKey;
+  coverImageUrl?: string | null;
+  bgmKey?: string | null;
+  bgmAudioUrl?: string | null;
   isOfflineDownloaded: boolean;
 }
 
@@ -217,6 +225,9 @@ export interface StoryPage {
   storyId: string;
   pageNumber: number;
   artworkKey: StoryArtworkKey;
+  imageUrl?: string | null;
+  cueImageUrl?: string | null;
+  narrationAudioUrl?: string | null;
   text: string;
   highlightPhrase: string | null;
   hotspots: StoryHotspot[];
@@ -252,5 +263,51 @@ export interface BedtimeTrack {
   description: string;
   durationSeconds: number;
   artworkKey: StoryArtworkKey;
+  coverImageUrl?: string | null;
   audioKey: BedtimeAudioKey;
+  audioUrl?: string | null;
+}
+
+export interface AudioAssetRecord {
+  key: string;
+  category: 'bgm' | 'sfx' | 'lullaby' | 'narration';
+  label: string;
+  storagePath: string;
+  publicUrl: string;
+  mimeType: string;
+  sizeBytes: number | null;
+}
+
+export interface AdminStoryInput {
+  id?: string;
+  title: string;
+  island: Exclude<IslandName, 'Semua'>;
+  province: string;
+  durationMinutes: number;
+  ageMin: number;
+  ageMax: number;
+  isFeatured: boolean;
+  narratorName: string;
+  synopsis: string;
+  moralMessage: string;
+  artworkKey: StoryArtworkKey;
+  coverImageUrl?: string | null;
+  bgmKey: string;
+  bgmAudioUrl?: string | null;
+}
+
+export interface AdminStoryPageInput {
+  id?: string;
+  storyId: string;
+  pageNumber: number;
+  artworkKey: StoryArtworkKey;
+  text: string;
+  highlightPhrase: string;
+  imageUrl?: string | null;
+  cueImageUrl?: string | null;
+  narrationAudioUrl?: string | null;
+  ambientTheme: SceneAmbientTheme;
+  cameraPreset: SceneCameraPreset;
+  sceneActor: SceneActorType;
+  tapCue: StoryAnimationCue;
 }

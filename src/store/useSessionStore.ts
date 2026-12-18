@@ -25,6 +25,7 @@ import {
 import { GUEST_ACCOUNT_ID } from '@/db/seedData';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import {
+  checkIsAdminUser,
   deleteChildProfileFromCloud,
   mapSupabaseAuthError,
   pullFamilyDataFromCloud,
@@ -41,6 +42,7 @@ import type {
   CloudSyncStatus,
   PublicParentAccount,
   SessionMode,
+  UserRole,
 } from '@/types/models';
 import {
   generateSalt,
@@ -179,6 +181,8 @@ interface SessionState {
   parentPin: string | null;
   profiles: ChildProfile[];
   activeProfile: ChildProfile | null;
+  isAdmin: boolean;
+  userRole: UserRole;
   isSupabaseEnabled: boolean;
   cloudSyncStatus: CloudSyncStatus;
   lastSyncedAt: string | null;
@@ -186,7 +190,11 @@ interface SessionState {
   syncNow: () => Promise<boolean>;
   completeOnboarding: () => Promise<void>;
   loginAsGuest: () => Promise<void>;
-  loginWithAccount: (email: string, password: string) => Promise<AuthResult>;
+  loginWithAccount: (
+    email: string,
+    password: string,
+    options?: { expectedRole?: 'admin' | 'user' }
+  ) => Promise<AuthResult>;
   registerFamily: (input: RegisterFamilyInput) => Promise<AuthResult>;
   resetAccountPassword: (email: string, newPassword?: string) => Promise<AuthResult>;
   updateParentName: (name: string) => Promise<AuthResult>;
@@ -346,6 +354,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   parentPin: null,
   profiles: [],
   activeProfile: null,
+  isAdmin: false,
+  userRole: null,
   isSupabaseEnabled: isSupabaseConfigured,
   cloudSyncStatus: 'idle',
   lastSyncedAt: null,
@@ -389,9 +399,10 @@ export const useSessionStore = create<SessionState>((set, get) => ({
             metaName,
             activeProfileIdVal
           );
-          const [pin, savedAccounts] = await Promise.all([
+          const [pin, savedAccounts, isAdmin] = await Promise.all([
             safeGetSecurePin(supaUser.id),
             listSavedAccounts(),
+            checkIsAdminUser(supaUser.id),
           ]);
 
           await Promise.all([
@@ -412,7 +423,9 @@ export const useSessionStore = create<SessionState>((set, get) => ({
             savedAccounts,
             parentPin: pin,
             profiles: hydrated.profiles,
-            activeProfile: hydrated.activeProfile,
+            activeProfile: isAdmin ? null : hydrated.activeProfile,
+            isAdmin,
+            userRole: isAdmin ? 'admin' : 'user',
             isSupabaseEnabled: true,
             cloudSyncStatus: hydrated.syncStatus,
             lastSyncedAt: hydrated.lastSyncedAt,
@@ -448,6 +461,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
           parentPin: pin,
           profiles,
           activeProfile,
+          isAdmin: false,
+          userRole: 'user',
           isSupabaseEnabled: isSupabaseConfigured,
           cloudSyncStatus: isSupabaseConfigured ? 'offline' : 'idle',
           lastSyncedAt: null,
@@ -484,6 +499,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         parentPin: pin,
         profiles,
         activeProfile,
+        isAdmin: false,
+        userRole: 'guest',
         isSupabaseEnabled: isSupabaseConfigured,
         cloudSyncStatus: 'idle',
         lastSyncedAt: null,
@@ -504,6 +521,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       parentPin: null,
       profiles: [],
       activeProfile: null,
+      isAdmin: false,
+      userRole: null,
       isSupabaseEnabled: isSupabaseConfigured,
       cloudSyncStatus: 'idle',
       lastSyncedAt: null,
@@ -607,12 +626,18 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       parentPin: pin,
       profiles,
       activeProfile: null,
+      isAdmin: false,
+      userRole: 'guest',
       cloudSyncStatus: 'idle',
       lastSyncedAt: null,
     });
   },
 
-  loginWithAccount: async (email: string, password: string): Promise<AuthResult> => {
+  loginWithAccount: async (
+    email: string,
+    password: string,
+    options?: { expectedRole?: 'admin' | 'user' }
+  ): Promise<AuthResult> => {
     const cleanEmail = normalizeEmail(email);
     if (!isValidEmail(cleanEmail)) {
       return {
@@ -642,6 +667,36 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         return { ok: false, code: mapped.code, message: mapped.message };
       }
 
+      const isAdmin = await checkIsAdminUser(data.user.id);
+
+      if (options?.expectedRole === 'admin' && !isAdmin) {
+        try {
+          await supabase.auth.signOut();
+        } catch {
+          // ignore
+        }
+        return {
+          ok: false,
+          code: 'ROLE_MISMATCH',
+          message:
+            'Akun ini bukan role Admin. Silakan masuk melalui tab Masuk Keluarga (User).',
+        };
+      }
+
+      if (options?.expectedRole === 'user' && isAdmin) {
+        try {
+          await supabase.auth.signOut();
+        } catch {
+          // ignore
+        }
+        return {
+          ok: false,
+          code: 'ROLE_MISMATCH',
+          message:
+            'Akun ini terdaftar sebagai Admin. Silakan masuk melalui tab Masuk Admin.',
+        };
+      }
+
       const metaName =
         typeof data.user.user_metadata?.full_name === 'string'
           ? data.user.user_metadata.full_name
@@ -666,6 +721,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         setMeta('last_login_email', hydrated.account.email),
       ]);
 
+      const resolvedRole: 'admin' | 'user' = isAdmin ? 'admin' : 'user';
       set({
         onboardingDone: true,
         sessionMode: 'account',
@@ -677,11 +733,21 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         parentPin: pin,
         profiles: hydrated.profiles,
         activeProfile: null,
+        isAdmin,
+        userRole: resolvedRole,
         cloudSyncStatus: hydrated.syncStatus,
         lastSyncedAt: hydrated.lastSyncedAt,
       });
 
-      return { ok: true, account: hydrated.account };
+      return { ok: true, account: hydrated.account, role: resolvedRole };
+    }
+
+    if (options?.expectedRole === 'admin') {
+      return {
+        ok: false,
+        code: 'ROLE_MISMATCH',
+        message: 'Login Admin membutuhkan koneksi Supabase Cloud yang aktif.',
+      };
     }
 
     // Offline local fallback when Supabase env is not configured
@@ -728,10 +794,13 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       parentPin: pin,
       profiles,
       activeProfile: null,
+      isAdmin: false,
+      userRole: 'user',
     });
 
     return {
       ok: true,
+      role: 'user',
       account: {
         id: account.id,
         name: account.name,
@@ -901,6 +970,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         parentPin: inheritedPin,
         profiles,
         activeProfile: firstProfile,
+        isAdmin: false,
+        userRole: 'user',
         cloudSyncStatus: 'synced',
         lastSyncedAt: nowIso,
       });
@@ -980,9 +1051,11 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       parentPin: inheritedPin,
       profiles,
       activeProfile: firstProfile,
+      isAdmin: false,
+      userRole: 'user',
     });
 
-    return { ok: true, account: createdAccount };
+    return { ok: true, role: 'user', account: createdAccount };
   },
 
   resetAccountPassword: async (
@@ -1306,6 +1379,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       parentPin: null,
       profiles: [],
       activeProfile: null,
+      isAdmin: false,
+      userRole: null,
       savedAccounts,
       cloudSyncStatus: 'idle',
       lastSyncedAt: null,

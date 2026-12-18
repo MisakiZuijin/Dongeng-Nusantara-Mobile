@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { Drawer } from 'expo-router/drawer';
 import React, { useEffect } from 'react';
 import { CustomDrawerContent } from '@/components/CustomDrawerContent';
@@ -8,16 +8,19 @@ export default function DrawerLayout() {
   const router = useRouter();
   const isBooted = useSessionStore((s) => s.isBooted);
   const sessionMode = useSessionStore((s) => s.sessionMode);
+  const userRole = useSessionStore((s) => s.userRole);
   const activeProfile = useSessionStore((s) => s.activeProfile);
 
   useEffect(() => {
     if (!isBooted) return;
-    if (sessionMode === 'none') {
+    if (sessionMode === 'none' || !userRole) {
       router.replace('/(auth)/sign-in');
+    } else if (userRole === 'admin') {
+      router.replace('/(admin)/dashboard' as Href);
     } else if (!activeProfile) {
       router.replace('/profile-picker');
     }
-  }, [isBooted, sessionMode, activeProfile, router]);
+  }, [isBooted, sessionMode, userRole, activeProfile, router]);
 
   return (
     <Drawer

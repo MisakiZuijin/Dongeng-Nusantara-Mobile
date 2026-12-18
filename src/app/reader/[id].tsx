@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -45,6 +45,11 @@ import type {
   StoryWithProgress,
   TextSegment,
 } from '@/types/models';
+import {
+  estimateTtsDurationMs,
+  speakAutoNarration,
+  stopAutoNarration,
+} from '@/utils/autoNarrator';
 
 const SFX_SOURCES: Record<SfxKey, number> = {
   sfx_chime: require('../../../assets/audio/sfx_chime.wav'),
@@ -129,6 +134,25 @@ const NARRATION_SOURCES: Record<string, number> = {
   'cendrawasih-papua-6': require('../../../assets/audio/narration/cendrawasih-papua-6.mp3'),
   'cendrawasih-papua-7': require('../../../assets/audio/narration/cendrawasih-papua-7.mp3'),
   'cendrawasih-papua-8': require('../../../assets/audio/narration/cendrawasih-papua-8.mp3'),
+};
+
+const BGM_BY_KEY: Record<string, { source: number; label: string }> = {
+  bgm_timun_mas: {
+    source: require('../../../assets/audio/bgm_timun_mas.wav'),
+    label: 'Gamelan Jawa',
+  },
+  bgm_sang_kancil: {
+    source: require('../../../assets/audio/bgm_sang_kancil.wav'),
+    label: 'Rimba Sunda',
+  },
+  bgm_danau_toba: {
+    source: require('../../../assets/audio/bgm_danau_toba.wav'),
+    label: 'Danau Toba',
+  },
+  bgm_bawang_merah: {
+    source: require('../../../assets/audio/bgm_bawang_merah.wav'),
+    label: 'Sungai Melayu',
+  },
 };
 
 const STORY_BGM_CONFIG: Record<string, { source: number; label: string }> = {
@@ -349,6 +373,7 @@ export default function StoryReaderScreen() {
   const insets = useSafeAreaInsets();
 
   const activeProfile = useSessionStore((s) => s.activeProfile);
+  const isAdmin = useSessionStore((s) => s.isAdmin);
   const recordReadingStreak = useSessionStore((s) => s.recordReadingStreak);
   const saveProgress = useLibraryStore((s) => s.saveProgress);
   const setGlobalAudioPlaying = useAudioStore((s) => s.setPlaying);
@@ -387,15 +412,21 @@ export default function StoryReaderScreen() {
 
   const lastSfxKeyRef = useRef<SfxKey>('sfx_timun_emas');
   const loadedBgmStoryRef = useRef<string | null>(null);
+  const ttsStartAtRef = useRef<number | null>(null);
+  const ttsRunIdRef = useRef<number>(0);
+  const ttsWordCharOffsetsRef = useRef<number[]>([]);
 
   const toastScale = useSharedValue(0.88);
   const toastAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: toastScale.value }],
   }));
 
-  const activeBgm =
-    (story?.id ? STORY_BGM_CONFIG[story.id] : undefined) ??
-    STORY_BGM_CONFIG['timun-mas'];
+  const activeBgm: { source: number | { uri: string }; label: string } =
+    story?.bgmAudioUrl && story.bgmAudioUrl.includes('/uploads/')
+      ? { source: { uri: story.bgmAudioUrl }, label: 'Musik Cerita' }
+      : (story?.id ? STORY_BGM_CONFIG[story.id] : undefined) ??
+        (story?.bgmKey ? BGM_BY_KEY[story.bgmKey] : undefined) ??
+        STORY_BGM_CONFIG['timun-mas'];
 
   const sfxPlayer = useAudioPlayer(SFX_SOURCES.sfx_timun_emas);
   const bgmPlayer = useAudioPlayer(STORY_BGM_CONFIG['timun-mas'].source);
@@ -493,6 +524,12 @@ export default function StoryReaderScreen() {
     [playSfxKey, toastScale]
   );
 
+  const hasRecordedNarration = Boolean(
+    currentPage &&
+      (NARRATION_SOURCES[currentPage.id] || currentPage.narrationAudioUrl)
+  );
+  const isUsingAutoTts = Boolean(currentPage && !hasRecordedNarration);
+
   // Pelacak waktu narasi setiap 40ms + penanda pasti bahwa audio halaman aktif benar-benar mulai berjalan
   useEffect(() => {
     if (!isNarrating) {
@@ -501,6 +538,17 @@ export default function StoryReaderScreen() {
     }
 
     const interval = setInterval(() => {
+      if (isUsingAutoTts) {
+        if (ttsStartAtRef.current !== null) {
+          const elapsed = Date.now() - ttsStartAtRef.current;
+          setPlaybackMs(elapsed);
+          if (!pageHasStartedAudioRef.current && elapsed >= 250) {
+            pageHasStartedAudioRef.current = true;
+          }
+        }
+        return;
+      }
+
       const currentSec = voicePlayer.currentTime ?? 0;
       const durSec = voicePlayer.duration ?? 0;
       const ms = currentSec * 1000;
@@ -517,28 +565,62 @@ export default function StoryReaderScreen() {
     }, 40);
 
     return () => clearInterval(interval);
-  }, [isNarrating, voicePlayer]);
+  }, [isNarrating, isUsingAutoTts, voicePlayer]);
 
-  // Ambil segmen karaoke + autoCue dari SEED_STORY_PAGES
+  // Ambil segmen karaoke + autoCue dari SEED_STORY_PAGES (atau hitung otomatis untuk cerita Admin/TTS)
   const currentSegments = useMemo<TextSegment[]>(() => {
     if (!currentPage) return [];
     const seedMatch = SEED_STORY_PAGES.find((p) => p.id === currentPage.id);
     const existing = seedMatch?.segments ?? currentPage.segments ?? [];
     if (existing.length > 0) return existing;
 
-    const totalDurationMs =
-      (voicePlayer.duration && voicePlayer.duration > 0
-        ? voicePlayer.duration
-        : 8) * 1000;
+    const totalDurationMs = isUsingAutoTts
+      ? estimateTtsDurationMs(currentPage.text)
+      : (voicePlayer.duration && voicePlayer.duration > 0
+          ? voicePlayer.duration
+          : 8) * 1000;
     const words = currentPage.text.match(/\S+\s*/g) ?? [currentPage.text];
-    const stepMs = totalDurationMs / words.length;
+    const stepMs = totalDurationMs / Math.max(1, words.length);
+    const midWordIdx = Math.max(0, Math.floor(words.length * 0.45));
 
     return words.map((word, idx) => ({
       text: word,
       startMs: idx * stepMs,
       endMs: (idx + 1) * stepMs,
+      autoCue:
+        idx === midWordIdx && currentPage.tapCue
+          ? currentPage.tapCue
+          : undefined,
     }));
-  }, [currentPage, voicePlayer.duration]);
+  }, [currentPage, isUsingAutoTts, voicePlayer.duration]);
+
+  // Peta offset karakter per kata agar event onBoundary TTS tepat menyorot kata yang diucapkan
+  useEffect(() => {
+    let offset = 0;
+    const offsets: number[] = [];
+    for (const seg of currentSegments) {
+      offsets.push(offset);
+      offset += seg.text.length;
+    }
+    ttsWordCharOffsetsRef.current = offsets;
+  }, [currentSegments]);
+
+  const finishStory = useCallback(async () => {
+    if (!story) return;
+    if (activeProfile?.id) {
+      await saveProgress(
+        activeProfile.id,
+        story.id,
+        pages.length,
+        pages.length,
+        true
+      );
+      const streak = await recordReadingStreak();
+      setUpdatedStreak(streak);
+    }
+    setIsNarrating(false);
+    setCompletionModal(true);
+  }, [story, activeProfile?.id, pages.length, saveProgress, recordReadingStreak]);
 
   // Ganti sumber BGM daerah ketika cerita berubah
   useEffect(() => {
@@ -560,6 +642,10 @@ export default function StoryReaderScreen() {
     triggeredSegmentsRef.current.clear();
     pageHasStartedAudioRef.current = false;
     didFinishCurrentPageRef.current = false;
+    ttsStartAtRef.current = null;
+    ttsRunIdRef.current += 1;
+    void stopAutoNarration();
+
     if (didAdvanceFromPageIdRef.current === currentPage.id) {
       didAdvanceFromPageIdRef.current = null;
     }
@@ -571,7 +657,9 @@ export default function StoryReaderScreen() {
     setIsCueMorphed(false);
     setPlaybackMs(0);
 
-    const source = NARRATION_SOURCES[currentPage.id];
+    const source =
+      NARRATION_SOURCES[currentPage.id] ??
+      (currentPage.narrationAudioUrl ? { uri: currentPage.narrationAudioUrl } : null);
     try {
       if (source) {
         voicePlayer.replace(source);
@@ -589,7 +677,7 @@ export default function StoryReaderScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage?.id]);
 
-  // Sinkronisasi Putar/Jeda Narasi, Mute, dan BGM lembut
+  // Sinkronisasi Putar/Jeda Narasi MP3, Mute, dan BGM lembut
   useEffect(() => {
     bgmPlayer.loop = true;
     try {
@@ -597,16 +685,20 @@ export default function StoryReaderScreen() {
       if (isNarrating) {
         setHasInteracted(true);
         setGlobalAudioPlaying(false);
-        if (didFinishCurrentPageRef.current) {
-          triggeredSegmentsRef.current.clear();
-          pageHasStartedAudioRef.current = false;
-          didFinishCurrentPageRef.current = false;
-          didAdvanceFromPageIdRef.current = null;
-          setIsCueMorphed(false);
-          setPlaybackMs(0);
-          voicePlayer.seekTo(0);
+        if (!isUsingAutoTts) {
+          if (didFinishCurrentPageRef.current) {
+            triggeredSegmentsRef.current.clear();
+            pageHasStartedAudioRef.current = false;
+            didFinishCurrentPageRef.current = false;
+            didAdvanceFromPageIdRef.current = null;
+            setIsCueMorphed(false);
+            setPlaybackMs(0);
+            voicePlayer.seekTo(0);
+          }
+          voicePlayer.play();
+        } else {
+          voicePlayer.pause();
         }
-        voicePlayer.play();
       } else {
         if (autoNextTimerRef.current) {
           clearTimeout(autoNextTimerRef.current);
@@ -629,26 +721,167 @@ export default function StoryReaderScreen() {
       // Ignore browser autoplay restrictions
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isNarrating, bgmEnabled, isMuted, bgmPlayer, voicePlayer, setGlobalAudioPlaying]);
+  }, [
+    isNarrating,
+    isUsingAutoTts,
+    bgmEnabled,
+    isMuted,
+    bgmPlayer,
+    voicePlayer,
+    setGlobalAudioPlaying,
+  ]);
 
-  const finishStory = useCallback(async () => {
-    if (!story || !activeProfile?.id) return;
-    await saveProgress(
-      activeProfile.id,
-      story.id,
-      pages.length,
-      pages.length,
-      true
-    );
-    const streak = await recordReadingStreak();
-    setUpdatedStreak(streak);
-    setIsNarrating(false);
-    setCompletionModal(true);
-  }, [story, activeProfile?.id, pages.length, saveProgress, recordReadingStreak]);
-
-  // Auto-advance AMAN: menolak status didJustFinish basi dari halaman sebelumnya (tidak akan pernah skip 2 halaman!)
+  // Narator Otomatis Bahasa Indonesia (expo-speech) untuk halaman tanpa MP3 rekaman
   useEffect(() => {
-    if (!isNarrating || !currentPage) return;
+    if (!isUsingAutoTts || !currentPage) {
+      ttsRunIdRef.current += 1;
+      ttsStartAtRef.current = null;
+      void stopAutoNarration();
+      return;
+    }
+
+    if (!isNarrating) {
+      ttsRunIdRef.current += 1;
+      ttsStartAtRef.current = null;
+      if (autoNextTimerRef.current) {
+        clearTimeout(autoNextTimerRef.current);
+        autoNextTimerRef.current = null;
+      }
+      void stopAutoNarration();
+      return;
+    }
+
+    const myRunId = ++ttsRunIdRef.current;
+    const expectedPageId = currentPage.id;
+    const nextIdx = pageIdx + 1;
+    const totalPages = pages.length;
+    const estTotalMs = estimateTtsDurationMs(currentPage.text);
+
+    triggeredSegmentsRef.current.clear();
+    pageHasStartedAudioRef.current = false;
+    didFinishCurrentPageRef.current = false;
+    didAdvanceFromPageIdRef.current = null;
+    setIsCueMorphed(false);
+    setPlaybackMs(0);
+    ttsStartAtRef.current = Date.now();
+
+    let fallbackDoneTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const completeTtsPage = () => {
+      if (ttsRunIdRef.current !== myRunId) return;
+      if (activePageIdRef.current !== expectedPageId) return;
+      if (didAdvanceFromPageIdRef.current === expectedPageId) return;
+
+      if (fallbackDoneTimer) {
+        clearTimeout(fallbackDoneTimer);
+        fallbackDoneTimer = null;
+      }
+      didFinishCurrentPageRef.current = true;
+      didAdvanceFromPageIdRef.current = expectedPageId;
+      ttsStartAtRef.current = null;
+      setPlaybackMs(estTotalMs);
+
+      if (nextIdx < totalPages) {
+        autoNextTimerRef.current = setTimeout(async () => {
+          if (
+            activePageIdRef.current !== expectedPageId ||
+            ttsRunIdRef.current !== myRunId
+          ) {
+            return;
+          }
+          setPageIdx(nextIdx);
+          if (story && activeProfile?.id) {
+            await saveProgress(
+              activeProfile.id,
+              story.id,
+              nextIdx + 1,
+              totalPages,
+              false
+            );
+          }
+        }, 1200);
+      } else {
+        autoNextTimerRef.current = setTimeout(() => {
+          if (
+            activePageIdRef.current !== expectedPageId ||
+            ttsRunIdRef.current !== myRunId
+          ) {
+            return;
+          }
+          void finishStory();
+        }, 1000);
+      }
+    };
+
+    void speakAutoNarration({
+      text: currentPage.text,
+      narratorName: story?.narratorName,
+      muted: isMuted,
+      onStart: () => {
+        if (ttsRunIdRef.current !== myRunId) return;
+        ttsStartAtRef.current = Date.now();
+        pageHasStartedAudioRef.current = true;
+      },
+      onBoundary: (charIndex) => {
+        if (ttsRunIdRef.current !== myRunId) return;
+        const offsets = ttsWordCharOffsetsRef.current;
+        if (offsets.length === 0) return;
+        let wordIdx = 0;
+        for (let i = 0; i < offsets.length; i += 1) {
+          if (offsets[i] <= charIndex) {
+            wordIdx = i;
+          } else {
+            break;
+          }
+        }
+        const seg = currentSegments[wordIdx];
+        if (seg) {
+          const targetMs = seg.startMs + 20;
+          setPlaybackMs(targetMs);
+          ttsStartAtRef.current = Date.now() - targetMs;
+        }
+      },
+      onDone: () => {
+        completeTtsPage();
+      },
+      onError: () => {
+        if (ttsRunIdRef.current !== myRunId) return;
+        // Jika engine TTS perangkat tidak tersedia (mis. browser headless), lanjutkan karaoke halus berdasar estimasi
+        fallbackDoneTimer = setTimeout(() => {
+          completeTtsPage();
+        }, estTotalMs);
+      },
+    });
+
+    return () => {
+      if (fallbackDoneTimer) {
+        clearTimeout(fallbackDoneTimer);
+      }
+      if (ttsRunIdRef.current === myRunId) {
+        ttsRunIdRef.current += 1;
+        ttsStartAtRef.current = null;
+        void stopAutoNarration();
+      }
+    };
+    // Intentionally excludes currentSegments to avoid restarting TTS mid-sentence
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    isNarrating,
+    isUsingAutoTts,
+    currentPage?.id,
+    isMuted,
+    story?.id,
+    story?.narratorName,
+    pageIdx,
+    pages.length,
+    activeProfile?.id,
+    saveProgress,
+    finishStory,
+  ]);
+
+  // Auto-advance AMAN untuk audio rekaman MP3 (TTS otomatis ditangani langsung oleh onDone di atas)
+  useEffect(() => {
+    if (!isNarrating || !currentPage || isUsingAutoTts) return;
     if (!pageHasStartedAudioRef.current) return;
     if (didAdvanceFromPageIdRef.current === currentPage.id) return;
 
@@ -691,6 +924,7 @@ export default function StoryReaderScreen() {
     voiceStatus.didJustFinish,
     playbackMs,
     isNarrating,
+    isUsingAutoTts,
     currentPage,
     pageIdx,
     pages.length,
@@ -704,6 +938,8 @@ export default function StoryReaderScreen() {
   // Bersihkan seluruh timer & hentikan audio saat unmount
   useEffect(() => {
     return () => {
+      ttsRunIdRef.current += 1;
+      void stopAutoNarration();
       if (captionTimerRef.current) clearTimeout(captionTimerRef.current);
       if (cueTimerRef.current) clearTimeout(cueTimerRef.current);
       if (autoNextTimerRef.current) clearTimeout(autoNextTimerRef.current);
@@ -783,6 +1019,8 @@ export default function StoryReaderScreen() {
 
   const handleSafeBack = () => {
     setIsNarrating(false);
+    ttsRunIdRef.current += 1;
+    void stopAutoNarration();
     pageHasStartedAudioRef.current = false;
     if (autoNextTimerRef.current) clearTimeout(autoNextTimerRef.current);
     try {
@@ -794,32 +1032,17 @@ export default function StoryReaderScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/(drawer)/home');
+      router.replace((isAdmin ? '/(admin)/dashboard' : '/(drawer)/home') as Href);
     }
   };
 
   const handlePrev = async () => {
-    if (pageIdx <= 0 || !story || !activeProfile?.id) return;
+    if (pageIdx <= 0 || !story) return;
     pageHasStartedAudioRef.current = false;
     if (autoNextTimerRef.current) clearTimeout(autoNextTimerRef.current);
     const nextIdx = pageIdx - 1;
     setPageIdx(nextIdx);
-    await saveProgress(
-      activeProfile.id,
-      story.id,
-      nextIdx + 1,
-      pages.length,
-      false
-    );
-  };
-
-  const handleNext = async () => {
-    if (!story || !activeProfile?.id) return;
-    pageHasStartedAudioRef.current = false;
-    if (autoNextTimerRef.current) clearTimeout(autoNextTimerRef.current);
-    if (pageIdx < pages.length - 1) {
-      const nextIdx = pageIdx + 1;
-      setPageIdx(nextIdx);
+    if (activeProfile?.id) {
       await saveProgress(
         activeProfile.id,
         story.id,
@@ -827,6 +1050,25 @@ export default function StoryReaderScreen() {
         pages.length,
         false
       );
+    }
+  };
+
+  const handleNext = async () => {
+    if (!story) return;
+    pageHasStartedAudioRef.current = false;
+    if (autoNextTimerRef.current) clearTimeout(autoNextTimerRef.current);
+    if (pageIdx < pages.length - 1) {
+      const nextIdx = pageIdx + 1;
+      setPageIdx(nextIdx);
+      if (activeProfile?.id) {
+        await saveProgress(
+          activeProfile.id,
+          story.id,
+          nextIdx + 1,
+          pages.length,
+          false
+        );
+      }
       return;
     }
     await finishStory();
@@ -872,7 +1114,9 @@ export default function StoryReaderScreen() {
             pageId={currentPage.id}
             artworkKey={currentPage.artworkKey}
             imageOverride={READER_SCENE_OVERRIDES[story.id]?.[currentPage.pageNumber]}
+            imageUrl={currentPage.imageUrl ?? story.coverImageUrl}
             cueImageOverride={READER_CUE_SCENE_MORPHS[story.id]?.[currentPage.pageNumber]}
+            cueImageUrl={currentPage.cueImageUrl}
             isCueMorphed={isCueMorphed}
             ambientTheme={currentPage.ambientTheme ?? 'sparkles'}
             cameraPreset={currentPage.cameraPreset ?? 'zoom-in'}
@@ -1093,10 +1337,12 @@ export default function StoryReaderScreen() {
             </View>
 
             <ButtonPrimary
-              label="Kembali ke Beranda"
+              label={isAdmin ? 'Kembali ke Panel Admin' : 'Kembali ke Beranda'}
               onPress={() => {
                 setCompletionModal(false);
-                router.replace('/(drawer)/home');
+                router.replace(
+                  (isAdmin ? '/(admin)/dashboard' : '/(drawer)/home') as Href
+                );
               }}
               style={{ width: '100%' }}
             />

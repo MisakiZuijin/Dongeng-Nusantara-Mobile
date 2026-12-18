@@ -32,7 +32,9 @@ interface LivingSceneCanvasProps {
   pageId: string;
   artworkKey: StoryArtworkKey;
   imageOverride?: number;
+  imageUrl?: string | null;
   cueImageOverride?: number;
+  cueImageUrl?: string | null;
   isCueMorphed?: boolean;
   ambientTheme: SceneAmbientTheme;
   cameraPreset: SceneCameraPreset;
@@ -629,7 +631,9 @@ export function LivingSceneCanvas({
   pageId,
   artworkKey,
   imageOverride,
+  imageUrl,
   cueImageOverride,
+  cueImageUrl,
   isCueMorphed = false,
   ambientTheme,
   cameraPreset,
@@ -800,10 +804,11 @@ export function LivingSceneCanvas({
         <StoryArtwork
           artworkKey={artworkKey}
           imageOverride={imageOverride}
+          imageUrl={imageUrl}
           style={styles.artworkFill}
           size="lg"
         />
-        {cueImageOverride ? (
+        {cueImageOverride || cueImageUrl ? (
           <Animated.View
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, morphLayerStyle]}
@@ -811,6 +816,7 @@ export function LivingSceneCanvas({
             <StoryArtwork
               artworkKey={artworkKey}
               imageOverride={cueImageOverride}
+              imageUrl={cueImageUrl}
               style={styles.artworkFill}
               size="lg"
             />

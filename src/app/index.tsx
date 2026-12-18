@@ -1,7 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -21,6 +21,7 @@ export default function SplashScreenRoute() {
   const isBooted = useSessionStore((s) => s.isBooted);
   const onboardingDone = useSessionStore((s) => s.onboardingDone);
   const sessionMode = useSessionStore((s) => s.sessionMode);
+  const userRole = useSessionStore((s) => s.userRole);
   const activeProfile = useSessionStore((s) => s.activeProfile);
 
   const floatY = useSharedValue(0);
@@ -34,8 +35,10 @@ export default function SplashScreenRoute() {
     const timer = setTimeout(() => {
       if (!onboardingDone) {
         router.replace('/onboarding');
-      } else if (sessionMode === 'none') {
+      } else if (sessionMode === 'none' || !userRole) {
         router.replace('/(auth)/sign-in');
+      } else if (userRole === 'admin') {
+        router.replace('/(admin)/dashboard' as Href);
       } else if (!activeProfile) {
         router.replace('/profile-picker');
       } else {
@@ -43,7 +46,7 @@ export default function SplashScreenRoute() {
       }
     }, 1200);
     return () => clearTimeout(timer);
-  }, [isBooted, onboardingDone, sessionMode, activeProfile, router]);
+  }, [isBooted, onboardingDone, sessionMode, userRole, activeProfile, router]);
 
   const animatedBookStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: floatY.value }],

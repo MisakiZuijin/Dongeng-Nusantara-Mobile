@@ -33,6 +33,7 @@ const AVATAR_IMAGES: Partial<Record<AvatarKey, number>> = {
 interface StoryArtworkProps {
   artworkKey: StoryArtworkKey;
   imageOverride?: number;
+  imageUrl?: string | null;
   style?: StyleProp<ViewStyle>;
   badgeText?: string;
   size?: 'sm' | 'md' | 'lg';
@@ -101,18 +102,31 @@ const ARTWORK_THEME: Record<
     accentColor: COLORS.goldenAccent,
     subtitle: 'Suara Alam',
   },
+  custom: {
+    colors: ['#1E2246', '#FF7A45'],
+    icon: 'auto-stories',
+    accentColor: COLORS.goldenAccent,
+    subtitle: 'Dongeng Nusantara',
+  },
 };
 
 export function StoryArtwork({
   artworkKey,
   imageOverride,
+  imageUrl,
   style,
   badgeText,
   size = 'md',
 }: StoryArtworkProps) {
-  const theme = ARTWORK_THEME[artworkKey];
+  const theme = ARTWORK_THEME[artworkKey] ?? ARTWORK_THEME.custom;
   const iconSize = size === 'sm' ? 28 : size === 'lg' ? 68 : 42;
-  const resolvedImage = imageOverride ?? ARTWORK_IMAGES[artworkKey];
+  const isCustomUploadedUrl = Boolean(imageUrl && imageUrl.includes('/uploads/'));
+  const localArtwork = ARTWORK_IMAGES[artworkKey];
+  const resolvedSource =
+    imageOverride ??
+    (isCustomUploadedUrl && imageUrl
+      ? { uri: imageUrl }
+      : localArtwork ?? (imageUrl ? { uri: imageUrl } : undefined));
 
   return (
     <LinearGradient
@@ -122,8 +136,8 @@ export function StoryArtwork({
       style={[styles.container, style]}
     >
       <View style={styles.glowCircle} />
-      {resolvedImage ? (
-        <Image source={resolvedImage} style={styles.kancilFill} contentFit="cover" />
+      {resolvedSource ? (
+        <Image source={resolvedSource} style={styles.kancilFill} contentFit="cover" />
       ) : (
         <View style={styles.centerContent}>
           <View style={styles.iconOrb}>
