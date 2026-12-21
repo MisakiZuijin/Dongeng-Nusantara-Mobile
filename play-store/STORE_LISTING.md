@@ -1,6 +1,6 @@
 # Panduan Upload Google Play Store — Dongeng Nusantara
 
-Dokumen ini berisi seluruh data siap salin untuk mengisi **Google Play Console** (`com.dongengnusantara.app`).
+Dokumen ini berisi seluruh data siap salin untuk mengisi **Google Play Console** (`com.ti23a2.dongengnusantara`).
 
 ---
 

@@ -17,7 +17,7 @@
       "supportsTablet": false
     },
     "android": {
-      "package": "com.dongengnusantara.app",
+      "package": "com.ti23a2.dongengnusantara",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#1E2246",
