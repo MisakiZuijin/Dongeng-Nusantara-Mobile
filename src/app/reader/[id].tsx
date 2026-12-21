@@ -368,7 +368,7 @@ function HighlightedParagraph({
 }
 
 export default function StoryReaderScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, start } = useLocalSearchParams<{ id: string; start?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -438,7 +438,7 @@ export default function StoryReaderScreen() {
     let active = true;
     (async () => {
       setLoading(true);
-      const profileId = activeProfile?.id ?? 'profile-adek';
+      const profileId = activeProfile?.id ?? (isAdmin ? '__admin__' : 'profile-adek');
       const [s, pList] = await Promise.all([
         getStoryById(id, profileId),
         getStoryPages(id),
@@ -446,16 +446,28 @@ export default function StoryReaderScreen() {
       if (!active) return;
       setStory(s);
       setPages(pList);
-      const initialIdx = s
-        ? Math.min(Math.max(0, s.currentPage - 1), Math.max(0, pList.length - 1))
-        : 0;
+
+      // Mulai dari Halaman 1 jika: cerita baru, sudah selesai, sudah di halaman terakhir,
+      // dibuka dengan ?start=1, atau saat Admin memakai Uji Baca.
+      const shouldStartFromFirstPage =
+        isAdmin ||
+        start === '1' ||
+        !activeProfile?.id ||
+        !s ||
+        s.isCompleted ||
+        s.currentPage <= 1 ||
+        s.currentPage >= pList.length;
+
+      const initialIdx = shouldStartFromFirstPage
+        ? 0
+        : Math.min(Math.max(0, s.currentPage - 1), Math.max(0, pList.length - 1));
       setPageIdx(initialIdx);
       setLoading(false);
     })();
     return () => {
       active = false;
     };
-  }, [id, activeProfile?.id]);
+  }, [id, start, activeProfile?.id, isAdmin]);
 
   const currentPage = pages[pageIdx];
   activePageIdRef.current = currentPage?.id ?? null;

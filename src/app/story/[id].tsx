@@ -261,12 +261,26 @@ export default function StoryDetailScreen() {
           />
           <ButtonPrimary
             label={
-              story.currentPage > 1 && !story.isCompleted
-                ? 'Lanjut Baca'
+              story.currentPage > 1 &&
+              story.currentPage < story.totalPages &&
+              !story.isCompleted
+                ? `Lanjut Hal. ${story.currentPage}`
+                : story.isCompleted
+                ? 'Baca Ulang'
                 : 'Baca Cerita'
             }
             iconName="auto-stories"
-            onPress={() => router.push(`/reader/${story.id}`)}
+            onPress={() => {
+              const canResume =
+                story.currentPage > 1 &&
+                story.currentPage < story.totalPages &&
+                !story.isCompleted;
+              router.push(
+                canResume
+                  ? `/reader/${story.id}`
+                  : (`/reader/${story.id}?start=1` as `/reader/${string}`)
+              );
+            }}
             style={{ flex: 1.35 }}
           />
         </View>
