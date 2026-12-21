@@ -441,6 +441,19 @@ export async function deleteProfile(profileId: string): Promise<void> {
   writeState(state);
 }
 
+export async function deleteAccountData(accountId: string): Promise<void> {
+  const state = readState();
+  const profileIds = new Set(
+    state.profiles.filter((p) => p.accountId === accountId).map((p) => p.id)
+  );
+  state.readingProgress = state.readingProgress.filter(
+    (rp) => !profileIds.has(rp.profileId)
+  );
+  state.profiles = state.profiles.filter((p) => p.accountId !== accountId);
+  state.accounts = state.accounts.filter((a) => a.id !== accountId);
+  writeState(state);
+}
+
 export async function reassignProfilesToAccount(
   fromAccountId: string,
   toAccountId: string

@@ -677,3 +677,33 @@ export async function pushBatchProfilesAndProgressToCloud(
     return false;
   }
 }
+
+export async function deleteOwnAccountInCloud(
+  userId: string
+): Promise<{ ok: boolean; message?: string }> {
+  if (!isSupabaseConfigured || !supabase || !userId) {
+    return { ok: true };
+  }
+  try {
+    const { error: rpcErr } = await supabase.rpc('delete_own_account');
+    if (!rpcErr) {
+      return { ok: true };
+    }
+
+    const msg = (rpcErr.message || '').toLowerCase();
+    if (msg.includes('akun admin')) {
+      return { ok: false, message: rpcErr.message };
+    }
+
+    // Fallback: hapus seluruh data keluarga milik pengguna via RLS jika RPC belum dipasang
+    await supabase.from('reading_progress').delete().eq('user_id', userId);
+    await supabase.from('child_profiles').delete().eq('user_id', userId);
+    await supabase.from('parent_accounts').delete().eq('id', userId);
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      message: err instanceof Error ? err.message : 'Gagal menghapus akun di Supabase.',
+    };
+  }
+}

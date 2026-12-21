@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penghapusan Akun — Dongeng Nusantara</title>
+  <style>
+    :root {
+      --bg: #FFF9F0;
+      --card: #FFFFFF;
+      --navy: #1E2246;
+      --orange: #FF7A45;
+      --red: #C0392B;
+      --slate: #4A536D;
+      --border: #EFE5D5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.7;
+    }
+    header {
+      background: linear-gradient(135deg, #1E2246, #2E346E);
+      color: #FFF9F0;
+      padding: 36px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.85rem; }
+    header p { margin: 0; opacity: 0.88; font-size: 0.95rem; }
+    main {
+      max-width: 820px;
+      margin: 24px auto 48px;
+      padding: 0 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(30, 34, 70, 0.05);
+    }
+    h2 {
+      color: var(--navy);
+      font-size: 1.15rem;
+      margin-top: 22px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    p, li { color: var(--slate); font-size: 0.96rem; }
+    ol, ul { padding-left: 22px; }
+    .warn {
+      background: #FFF5F4;
+      border: 1px solid #F5B7B1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #922B21;
+      font-size: 0.93rem;
+      margin: 14px 0;
+    }
+    a { color: var(--orange); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Penghapusan Akun &amp; Data — Dongeng Nusantara</h1>
+    <p>Aplikasi: Dongeng Nusantara (com.dongengnusantara.app)</p>
+  </header>
+  <main>
+    <div class="card">
+      <p>
+        Orang tua dan pemegang akun <strong>Dongeng Nusantara</strong> berhak menghapus akun keluarga beserta seluruh data profil anak secara permanen kapan saja.
+      </p>
+
+      <h2>Cara 1: Hapus Instan Langsung di Dalam Aplikasi (Disarankan)</h2>
+      <ol>
+        <li>Buka aplikasi <strong>Dongeng Nusantara</strong> dan masuk ke Akun Keluarga Anda.</li>
+        <li>Buka menu samping (ikon garis tiga di pojok kanan atas) lalu pilih <strong>Pengaturan Orang Tua</strong>.</li>
+        <li>Selesaikan verifikasi <strong>Parental Gate</strong> (soal perkalian atau PIN 4 digit).</li>
+        <li>Gulir ke bagian <strong>Privasi &amp; Data Keluarga</strong> lalu tekan tombol <strong>"Hapus Akun &amp; Semua Data Permanen"</strong>.</li>
+        <li>Ketik <code>HAPUS</code> pada kotak konfirmasi lalu tekan <strong>Hapus Permanen</strong>.</li>
+      </ol>
+
+      <h2>Cara 2: Permintaan Penghapusan Melalui Email</h2>
+      <p>
+        Jika Anda sudah mencopot pemasangan aplikasi, kirimkan email permintaan penghapusan akun dari alamat email yang terdaftar ke:
+        <strong><a href="mailto:rafaeltheo11@gmail.com?subject=Permintaan%20Hapus%20Akun%20Dongeng%20Nusantara">rafaeltheo11@gmail.com</a></strong>
+        dengan subjek <code>Permintaan Hapus Akun Dongeng Nusantara</code>. Permintaan akan diproses paling lambat dalam <strong>7 hari kerja</strong>.
+      </p>
+
+      <h2>Data yang Dihapus Permanen</h2>
+      <ul>
+        <li>Akun login orang tua (email dan kredensial autentikasi di Supabase Auth).</li>
+        <li>Data profil orang tua (<code>parent_accounts</code>).</li>
+        <li>Seluruh profil anak (<code>child_profiles</code>) termasuk nama panggilan, rentang usia, avatar, dan streak membaca.</li>
+        <li>Seluruh riwayat halaman baca dan daftar cerita favorit (<code>reading_progress</code>) baik di server Supabase maupun penyimpanan lokal perangkat.</li>
+      </ul>
+
+      <div class="warn">
+        <strong>Perhatian:</strong> Penghapusan akun bersifat permanen dan tidak dapat dibatalkan. Tidak ada data pribadi pengguna yang disimpan setelah proses penghapusan selesai.
+      </div>
+
+      <p><a href="./privacy-policy.html">&larr; Kembali ke Kebijakan Privasi</a></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -57,6 +57,7 @@ export default function ParentSettingsScreen() {
   const updateParentName = useSessionStore((s) => s.updateParentName);
   const changePassword = useSessionStore((s) => s.changePassword);
   const registerFamily = useSessionStore((s) => s.registerFamily);
+  const deleteCurrentAccount = useSessionStore((s) => s.deleteCurrentAccount);
   const logout = useSessionStore((s) => s.logout);
 
   const stories = useLibraryStore((s) => s.stories);
@@ -90,6 +91,13 @@ export default function ParentSettingsScreen() {
   const [upConfirmPw, setUpConfirmPw] = useState('');
   const [upError, setUpError] = useState<string | null>(null);
   const [upSaving, setUpSaving] = useState(false);
+
+  // Privacy Policy & Permanent Account Deletion modals (Google Play compliance)
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
 
   const showBanner = useCallback((type: 'success' | 'error', text: string) => {
     setBanner({ type, text });
@@ -273,6 +281,37 @@ export default function ParentSettingsScreen() {
       resetLibrary();
       await logout();
       router.replace('/(auth)/sign-in');
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deletingAccount) return;
+    if (deleteConfirmText.trim().toUpperCase() !== 'HAPUS') {
+      setDeleteAccountError('Ketik kata HAPUS untuk mengonfirmasi penghapusan permanen.');
+      return;
+    }
+    setDeleteAccountError(null);
+    setDeletingAccount(true);
+    try {
+      stopAudio();
+      resetLibrary();
+      const res = await deleteCurrentAccount();
+      if (!res.ok) {
+        setDeleteAccountError(res.message);
+        return;
+      }
+      setDeleteAccountOpen(false);
+      setDeleteConfirmText('');
+      router.replace({
+        pathname: '/(auth)/sign-in',
+        params: {
+          info:
+            res.infoMessage ||
+            'Akun keluarga dan seluruh data profil anak telah dihapus permanen.',
+        },
+      });
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -682,6 +721,53 @@ export default function ParentSettingsScreen() {
           ))}
         </View>
 
+        {/* Privasi & Penghapusan Data (Kepatuhan Google Play Families) */}
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.cardTitle}>Privasi & Data Keluarga</Text>
+            <View style={styles.safeKidBadge}>
+              <MaterialIcons name="verified-user" size={13} color={COLORS.emeraldLeaf} />
+              <Text style={styles.safeKidBadgeText}>Ramah Anak</Text>
+            </View>
+          </View>
+          <Text style={styles.cardSub}>
+            Dongeng Nusantara bebas iklan pihak ketiga, tidak memakai mikrofon/lokasi, dan melindungi pengaturan keluarga dengan Parental Gate.
+          </Text>
+
+          <Pressable
+            onPress={() => setPrivacyOpen(true)}
+            style={styles.privacyRowBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Kebijakan Privasi"
+          >
+            <MaterialIcons name="policy" size={18} color={COLORS.midnightBlue} />
+            <Text style={styles.privacyRowText}>Baca Kebijakan Privasi</Text>
+            <MaterialIcons name="chevron-right" size={20} color={COLORS.slateGray} />
+          </Pressable>
+
+          <Pressable
+            onPress={() => {
+              setDeleteConfirmText('');
+              setDeleteAccountError(null);
+              setDeleteAccountOpen(true);
+            }}
+            style={styles.deleteAccountBtn}
+            accessibilityRole="button"
+            accessibilityLabel={
+              sessionMode === 'account'
+                ? 'Hapus Akun Permanen'
+                : 'Hapus Data Tamu Lokal'
+            }
+          >
+            <MaterialIcons name="delete-forever" size={18} color="#C0392B" />
+            <Text style={styles.deleteAccountText}>
+              {sessionMode === 'account'
+                ? 'Hapus Akun & Semua Data Permanen'
+                : 'Hapus Semua Data Mode Tamu'}
+            </Text>
+          </Pressable>
+        </View>
+
         {/* Keluar Akun */}
         <Pressable
           onPress={() => setConfirmAction({ type: 'logout' })}
@@ -836,6 +922,113 @@ export default function ParentSettingsScreen() {
                     : confirmAction?.type === 'reset-progress'
                     ? 'Reset'
                     : 'Keluar'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal Kebijakan Privasi (In-App — Ramah Anak & Google Play Compliant) */}
+      <Modal
+        visible={privacyOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPrivacyOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.modalCard, { maxHeight: '82%' }]}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.modalTitle}>Kebijakan Privasi</Text>
+              <Pressable onPress={() => setPrivacyOpen(false)} hitSlop={10}>
+                <MaterialIcons name="close" size={20} color={COLORS.midnightBlue} />
+              </Pressable>
+            </View>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ gap: 10, paddingBottom: 8 }}
+            >
+              <Text style={styles.privacySectionTitle}>1. Data yang Dikumpulkan</Text>
+              <Text style={styles.privacyBody}>
+                Untuk Akun Keluarga, kami menyimpan nama orang tua, alamat email (untuk autentikasi Supabase), nama panggilan/rentang usia profil anak, cerita favorit, serta progres membaca. Pada Mode Tamu, data hanya tersimpan lokal di perangkat Anda.
+              </Text>
+              <Text style={styles.privacySectionTitle}>2. Keamanan &amp; Privasi Anak</Text>
+              <Text style={styles.privacyBody}>
+                Dongeng Nusantara dirancang untuk anak usia 3–10 tahun tanpa iklan pihak ketiga, tanpa pelacakan lintas aplikasi, serta tanpa izin mikrofon, kamera, atau lokasi GPS. Pengaturan akun dilindungi Parental Gate.
+              </Text>
+              <Text style={styles.privacySectionTitle}>3. Penyimpanan &amp; Enkripsi</Text>
+              <Text style={styles.privacyBody}>
+                Data akun keluarga dikirim melalui koneksi terenkripsi HTTPS ke Supabase Cloud dengan kontrol akses Row-Level Security (RLS) sehingga hanya pemilik akun yang dapat membaca atau mengubah data keluarganya.
+              </Text>
+              <Text style={styles.privacySectionTitle}>4. Hak Penghapusan Data</Text>
+              <Text style={styles.privacyBody}>
+                Orang tua dapat menghapus profil anak atau menghapus akun secara permanen kapan saja melalui tombol &quot;Hapus Akun &amp; Semua Data Permanen&quot; di halaman Pengaturan Orang Tua ini.
+              </Text>
+            </ScrollView>
+            <ButtonPrimary label="Tutup" onPress={() => setPrivacyOpen(false)} />
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal Konfirmasi Hapus Akun Permanen */}
+      <Modal
+        visible={deleteAccountOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setDeleteAccountOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.modalTitle}>
+                {sessionMode === 'account' ? 'Hapus Akun Permanen?' : 'Hapus Data Tamu?'}
+              </Text>
+              <Pressable onPress={() => setDeleteAccountOpen(false)} hitSlop={10}>
+                <MaterialIcons name="close" size={20} color={COLORS.midnightBlue} />
+              </Pressable>
+            </View>
+            <Text style={styles.cardSub}>
+              {sessionMode === 'account'
+                ? `Tindakan ini tidak dapat dibatalkan. Akun ${parentEmail}, seluruh profil anak (${profiles.length}), favorit, dan progres membaca di perangkat serta Supabase akan dihapus permanen.`
+                : 'Seluruh profil anak, favorit, dan progres membaca Mode Tamu di perangkat ini akan dihapus permanen.'}
+            </Text>
+            {deleteAccountError ? (
+              <View style={[styles.banner, styles.bannerError]}>
+                <MaterialIcons name="error-outline" size={16} color="#C0392B" />
+                <Text style={[styles.bannerText, styles.bannerTextError]}>
+                  {deleteAccountError}
+                </Text>
+              </View>
+            ) : null}
+            <TextInput
+              value={deleteConfirmText}
+              onChangeText={(t) => {
+                setDeleteConfirmText(t);
+                if (deleteAccountError) setDeleteAccountError(null);
+              }}
+              autoCapitalize="characters"
+              placeholder='Ketik "HAPUS" untuk konfirmasi'
+              placeholderTextColor={COLORS.slateGrayLight}
+              style={styles.textField}
+            />
+            <View style={styles.confirmRow}>
+              <Pressable
+                onPress={() => setDeleteAccountOpen(false)}
+                style={styles.cancelBtn}
+                disabled={deletingAccount}
+              >
+                <Text style={styles.cancelBtnText}>Batal</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => void handleDeleteAccount()}
+                style={[
+                  styles.confirmDangerBtn,
+                  deletingAccount && { opacity: 0.6 },
+                ]}
+                disabled={deletingAccount}
+              >
+                <Text style={styles.confirmDangerText}>
+                  {deletingAccount ? 'Menghapus...' : 'Hapus Permanen'}
                 </Text>
               </Pressable>
             </View>
@@ -1303,5 +1496,67 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.bold,
     fontSize: 11,
     color: COLORS.midnightBlue,
+  },
+  safeKidBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#EDF9F5',
+    borderWidth: 1,
+    borderColor: '#C6EBDD',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: RADIUS.full,
+  },
+  safeKidBadgeText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    color: COLORS.emeraldLeaf,
+  },
+  privacyRowBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: COLORS.warmCream,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  privacyRowText: {
+    flex: 1,
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+    color: COLORS.midnightBlue,
+  },
+  deleteAccountBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#FFF5F4',
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: '#F5B7B1',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  deleteAccountText: {
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+    color: '#C0392B',
+  },
+  privacySectionTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+    color: COLORS.midnightBlue,
+    marginTop: 4,
+  },
+  privacyBody: {
+    fontFamily: FONTS.regular,
+    fontSize: 12,
+    lineHeight: 19,
+    color: COLORS.slateGray,
   },
 });

@@ -688,6 +688,16 @@ export async function deleteProfile(profileId: string): Promise<void> {
   await db.runAsync('DELETE FROM profiles WHERE id = ?', profileId);
 }
 
+export async function deleteAccountData(accountId: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    'DELETE FROM reading_progress WHERE profile_id IN (SELECT id FROM profiles WHERE account_id = ?)',
+    accountId
+  );
+  await db.runAsync('DELETE FROM profiles WHERE account_id = ?', accountId);
+  await db.runAsync('DELETE FROM accounts WHERE id = ?', accountId);
+}
+
 export async function reassignProfilesToAccount(
   fromAccountId: string,
   toAccountId: string

@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import {
   createAccount,
   createProfile,
+  deleteAccountData,
   deleteProfile,
   getAccountByEmail,
   getAccountById,
@@ -27,6 +28,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import {
   checkIsAdminUser,
   deleteChildProfileFromCloud,
+  deleteOwnAccountInCloud,
   mapSupabaseAuthError,
   pullFamilyDataFromCloud,
   pushBatchProfilesAndProgressToCloud,
@@ -218,6 +220,7 @@ interface SessionState {
   recordReadingStreak: () => Promise<number>;
   setParentPin: (pin: string | null) => Promise<void>;
   markCloudSynced: (synced: boolean) => void;
+  deleteCurrentAccount: () => Promise<AuthResult>;
   logout: () => Promise<void>;
 }
 
@@ -1354,6 +1357,69 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       cloudSyncStatus: synced ? 'synced' : 'offline',
       lastSyncedAt: synced ? new Date().toISOString() : prev.lastSyncedAt,
     }));
+  },
+
+  deleteCurrentAccount: async (): Promise<AuthResult> => {
+    const { sessionMode, activeAccountId, isAdmin } = get();
+    if (isAdmin) {
+      return {
+        ok: false,
+        code: 'ROLE_MISMATCH',
+        message: 'Akun Admin tidak dapat dihapus melalui Pengaturan Orang Tua.',
+      };
+    }
+
+    const scopeId = activeAccountId || GUEST_ACCOUNT_ID;
+
+    if (sessionMode === 'account' && isSupabaseConfigured && supabase && activeAccountId) {
+      const cloudRes = await deleteOwnAccountInCloud(activeAccountId);
+      if (!cloudRes.ok) {
+        return {
+          ok: false,
+          code: 'UNKNOWN',
+          message: cloudRes.message || 'Gagal menghapus akun dari Supabase.',
+        };
+      }
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        // Ignore signOut error if auth user was already removed by RPC
+      }
+    }
+
+    await deleteAccountData(scopeId);
+    await safeSetSecurePin(scopeId, null);
+    await Promise.all([
+      setMeta('session_mode', 'none'),
+      setMeta('active_account_id', ''),
+      setMeta('active_profile_id', ''),
+      setMeta('last_login_email', ''),
+    ]);
+
+    const savedAccounts = await listSavedAccounts();
+    set({
+      sessionMode: 'none',
+      activeAccountId: null,
+      parentName: 'Orang Tua',
+      parentEmail: '',
+      lastLoginEmail: '',
+      parentPin: null,
+      profiles: [],
+      activeProfile: null,
+      isAdmin: false,
+      userRole: null,
+      savedAccounts,
+      cloudSyncStatus: 'idle',
+      lastSyncedAt: null,
+    });
+
+    return {
+      ok: true,
+      infoMessage:
+        sessionMode === 'account'
+          ? 'Akun keluarga beserta seluruh profil anak dan progres membaca telah dihapus permanen.'
+          : 'Seluruh data Mode Tamu di perangkat ini telah dihapus.',
+    };
   },
 
   logout: async () => {
