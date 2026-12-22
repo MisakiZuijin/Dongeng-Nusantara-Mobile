@@ -248,6 +248,19 @@ export interface ReadingProgress {
   updatedAt: string;
 }
 
+export interface StoryRating {
+  profileId: string;
+  storyId: string;
+  rating: number;
+  updatedAt: string;
+}
+
+export interface StoryRatingSummary {
+  storyId: string;
+  averageRating: number;
+  ratingCount: number;
+}
+
 export interface StoryWithProgress extends Story {
   currentPage: number;
   totalPages: number;

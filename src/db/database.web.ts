@@ -16,6 +16,8 @@ import type {
   ReadingProgress,
   Story,
   StoryPage,
+  StoryRating,
+  StoryRatingSummary,
   StoryWithProgress,
 } from '@/types/models';
 import { normalizeEmail } from '@/utils/authCrypto';
@@ -44,6 +46,7 @@ interface WebDbState {
   stories: Story[];
   storyPages: StoryPage[];
   readingProgress: ReadingProgress[];
+  storyRatings: StoryRating[];
   bedtimeTracks: BedtimeTrack[];
 }
 
@@ -58,6 +61,7 @@ function createEmptyState(): WebDbState {
     stories: [],
     storyPages: [],
     readingProgress: [],
+    storyRatings: [],
     bedtimeTracks: [],
   };
 }
@@ -75,6 +79,7 @@ function normalizeState(raw: Partial<WebDbState>): WebDbState {
     stories: Array.isArray(raw.stories) ? raw.stories : [],
     storyPages: Array.isArray(raw.storyPages) ? raw.storyPages : [],
     readingProgress: Array.isArray(raw.readingProgress) ? raw.readingProgress : [],
+    storyRatings: Array.isArray(raw.storyRatings) ? raw.storyRatings : [],
     bedtimeTracks: Array.isArray(raw.bedtimeTracks) ? raw.bedtimeTracks : [],
   };
 }
@@ -167,6 +172,7 @@ export async function initDatabase(): Promise<void> {
             segments: pg.segments ? pg.segments.map((seg) => ({ ...seg })) : [],
           })),
           readingProgress: seededProgress,
+          storyRatings: [],
           bedtimeTracks: SEED_BEDTIME_TRACKS.map((t) => ({ ...t })),
         };
         writeState(nextState);
@@ -650,6 +656,36 @@ export async function upsertReadingProgress(input: {
     });
   }
   writeState(state);
+}
+
+export async function upsertStoryRating(input: {
+  profileId: string;
+  storyId: string;
+  rating: number;
+}): Promise<void> {
+  const state = readState();
+  const now = new Date().toISOString();
+  const existingIndex = state.storyRatings.findIndex(
+    (item) => item.profileId === input.profileId && item.storyId === input.storyId
+  );
+  const next: StoryRating = { ...input, updatedAt: now };
+  if (existingIndex >= 0) state.storyRatings[existingIndex] = next;
+  else state.storyRatings.push(next);
+  writeState(state);
+}
+
+export async function getStoryRatingSummaries(): Promise<StoryRatingSummary[]> {
+  const grouped = new Map<string, number[]>();
+  for (const item of readState().storyRatings) {
+    grouped.set(item.storyId, [...(grouped.get(item.storyId) ?? []), item.rating]);
+  }
+  return [...grouped.entries()]
+    .map(([storyId, ratings]) => ({
+      storyId,
+      averageRating: ratings.reduce((total, value) => total + value, 0) / ratings.length,
+      ratingCount: ratings.length,
+    }))
+    .sort((a, b) => b.averageRating - a.averageRating || b.ratingCount - a.ratingCount);
 }
 
 export async function toggleStoryFavorite(

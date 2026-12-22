@@ -376,6 +376,7 @@ export default function StoryReaderScreen() {
   const isAdmin = useSessionStore((s) => s.isAdmin);
   const recordReadingStreak = useSessionStore((s) => s.recordReadingStreak);
   const saveProgress = useLibraryStore((s) => s.saveProgress);
+  const rateStory = useLibraryStore((s) => s.rateStory);
   const setGlobalAudioPlaying = useAudioStore((s) => s.setPlaying);
 
   const [story, setStory] = useState<StoryWithProgress | null>(null);
@@ -388,6 +389,7 @@ export default function StoryReaderScreen() {
   const [bgmEnabled, setBgmEnabled] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [completionModal, setCompletionModal] = useState(false);
+  const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const [updatedStreak, setUpdatedStreak] = useState(0);
   const [cueCaption, setCueCaption] = useState<string | null>(null);
   const [activeCue, setActiveCue] = useState<ActiveSceneCue | null>(null);
@@ -631,8 +633,15 @@ export default function StoryReaderScreen() {
       setUpdatedStreak(streak);
     }
     setIsNarrating(false);
+    setSelectedRating(null);
     setCompletionModal(true);
   }, [story, activeProfile?.id, pages.length, saveProgress, recordReadingStreak]);
+
+  const submitRating = async (rating: number) => {
+    if (!story || !activeProfile?.id || isAdmin) return;
+    setSelectedRating(rating);
+    await rateStory(activeProfile.id, story.id, rating);
+  };
 
   // Ganti sumber BGM daerah ketika cerita berubah
   useEffect(() => {
@@ -1348,6 +1357,32 @@ export default function StoryReaderScreen() {
               <Text style={styles.modalMoralBody}>{story.moralMessage}</Text>
             </View>
 
+            {!isAdmin ? (
+              <View style={styles.ratingBox}>
+                <Text style={styles.ratingPrompt}>Seberapa suka kamu dengan dongeng ini?</Text>
+                <View style={styles.starsRow}>
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <Pressable
+                      key={rating}
+                      onPress={() => void submitRating(rating)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Beri nilai ${rating} dari 5 bintang`}
+                      style={styles.starButton}
+                    >
+                      <MaterialIcons
+                        name={selectedRating !== null && rating <= selectedRating ? 'star' : 'star-border'}
+                        size={32}
+                        color={COLORS.goldenAccent}
+                      />
+                    </Pressable>
+                  ))}
+                </View>
+                <Text style={styles.ratingHint}>
+                  {selectedRating ? 'Terima kasih, nilaimu sudah tersimpan!' : 'Pilih bintang untuk memberi nilai'}
+                </Text>
+              </View>
+            ) : null}
+
             <ButtonPrimary
               label={isAdmin ? 'Kembali ke Panel Admin' : 'Kembali ke Beranda'}
               onPress={() => {
@@ -1585,5 +1620,28 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
     color: COLORS.midnightBlue,
+  },
+  ratingBox: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 6,
+  },
+  ratingPrompt: {
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+    color: COLORS.midnightBlue,
+    textAlign: 'center',
+  },
+  starsRow: {
+    flexDirection: 'row',
+  },
+  starButton: {
+    padding: 3,
+  },
+  ratingHint: {
+    fontFamily: FONTS.regular,
+    fontSize: 11,
+    color: COLORS.slateGray,
+    textAlign: 'center',
   },
 });

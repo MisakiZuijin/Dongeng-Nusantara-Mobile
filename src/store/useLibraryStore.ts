@@ -1,24 +1,48 @@
 import { create } from 'zustand';
 import {
   getStoriesWithProgress,
+  getStoryRatingSummaries,
   mergeCloudCatalog,
   toggleStoryFavorite,
   toggleStoryOffline,
   upsertReadingProgress,
+  upsertStoryRating,
 } from '@/db/database';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   pullCatalogFromCloud,
+  pullStoryRatingSummaries,
   pushReadingProgressToCloud,
+  pushStoryRatingToCloud,
 } from '@/lib/supabaseSync';
 import { useSessionStore } from '@/store/useSessionStore';
-import type { IslandName, StoryWithProgress } from '@/types/models';
+import type { IslandName, StoryRatingSummary, StoryWithProgress } from '@/types/models';
 
 export type BookshelfTab = 'all' | 'favorites' | 'completed';
 export type SortOrder = 'recent' | 'title';
 
+function mergeRatingSummaries(
+  localSummaries: StoryRatingSummary[],
+  cloudSummaries: StoryRatingSummary[]
+): StoryRatingSummary[] {
+  const localByStory = new Map(localSummaries.map((item) => [item.storyId, item]));
+  const cloudByStory = new Map(cloudSummaries.map((item) => [item.storyId, item]));
+  const storyIds = new Set([...localByStory.keys(), ...cloudByStory.keys()]);
+
+  return [...storyIds]
+    .map((storyId) => {
+      const local = localByStory.get(storyId);
+      const cloud = cloudByStory.get(storyId);
+      // Cloud digunakan bila sudah memiliki lebih banyak penilaian; jika belum,
+      // rating lokal terbaru tetap terlihat di carousel.
+      return cloud && (!local || cloud.ratingCount > local.ratingCount) ? cloud : local!;
+    })
+    .sort((a, b) => b.averageRating - a.averageRating || b.ratingCount - a.ratingCount);
+}
+
 interface LibraryState {
   stories: StoryWithProgress[];
+  ratingSummaries: StoryRatingSummary[];
   isLoading: boolean;
   isSyncingCatalog: boolean;
   hasSyncedCatalogOnce: boolean;
@@ -41,11 +65,13 @@ interface LibraryState {
     isCompleted: boolean
   ) => Promise<void>;
   toggleOffline: (storyId: string, profileId: string) => Promise<void>;
+  rateStory: (profileId: string, storyId: string, rating: number) => Promise<void>;
   resetLibrary: () => void;
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
   stories: [],
+  ratingSummaries: [],
   isLoading: false,
   isSyncingCatalog: false,
   hasSyncedCatalogOnce: false,
@@ -57,7 +83,19 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   loadStories: async (profileId: string) => {
     set({ isLoading: true });
     const stories = await getStoriesWithProgress(profileId);
-    set({ stories, isLoading: false });
+    const ratingSummaries = await getStoryRatingSummaries();
+    set({ stories, ratingSummaries, isLoading: false });
+
+    if (isSupabaseConfigured) {
+      void pullStoryRatingSummaries().then((cloudSummaries) => {
+        // Jangan timpa rating lokal (termasuk mode web/guest) dengan respons cloud kosong.
+        if (cloudSummaries && cloudSummaries.length > 0) {
+          set((state) => ({
+            ratingSummaries: mergeRatingSummaries(state.ratingSummaries, cloudSummaries),
+          }));
+        }
+      });
+    }
 
     // Pull latest stories & pages from Supabase once per session (picks up Admin additions automatically!)
     if (isSupabaseConfigured && !get().hasSyncedCatalogOnce && !get().isSyncingCatalog) {
@@ -188,9 +226,32 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     await get().loadStories(profileId);
   },
 
+  rateStory: async (profileId, storyId, rating) => {
+    await upsertStoryRating({ profileId, storyId, rating });
+    set({ ratingSummaries: await getStoryRatingSummaries() });
+    const session = useSessionStore.getState();
+    if (isSupabaseConfigured && session.sessionMode === 'account' && session.activeAccountId) {
+      const synced = await pushStoryRatingToCloud(session.activeAccountId, {
+        profileId,
+        storyId,
+        rating,
+      });
+      session.markCloudSynced(synced);
+      if (synced) {
+        const cloudSummaries = await pullStoryRatingSummaries();
+        if (cloudSummaries && cloudSummaries.length > 0) {
+          set((state) => ({
+            ratingSummaries: mergeRatingSummaries(state.ratingSummaries, cloudSummaries),
+          }));
+        }
+      }
+    }
+  },
+
   resetLibrary: () =>
     set({
       stories: [],
+      ratingSummaries: [],
       isLoading: false,
       isSyncingCatalog: false,
       hasSyncedCatalogOnce: false,

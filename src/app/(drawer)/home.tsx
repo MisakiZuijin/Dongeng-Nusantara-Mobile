@@ -3,10 +3,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation, useRouter } from 'expo-router';
 import type { DrawerNavigationProp } from 'expo-router/drawer';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -38,13 +39,35 @@ function getTimeGreeting(): string {
   return 'Selamat Malam,';
 }
 
+function placeHighestRatingInCenter<T>(items: T[]): T[] {
+  const centered: Array<T | undefined> = Array(items.length);
+  const middle = Math.floor(items.length / 2);
+
+  items.forEach((item, index) => {
+    if (index === 0) {
+      centered[middle] = item;
+      return;
+    }
+    const distance = Math.ceil(index / 2);
+    const targetIndex = index % 2 === 1 ? middle - distance : middle + distance;
+    centered[targetIndex] = item;
+  });
+
+  return centered.filter((item): item is T => item !== undefined);
+}
+
 export default function HomeDashboardScreen() {
   const router = useRouter();
   const navigation = useNavigation<DrawerNavigationProp<Record<string, undefined>>>();
   const insets = useSafeAreaInsets();
 
   const activeProfile = useSessionStore((s) => s.activeProfile);
+  // Lima kartu dimulai dari kartu tengah agar rating tertinggi langsung fokus.
+  const [activeTopRatedIndex, setActiveTopRatedIndex] = useState(2);
+  const [topRatedViewportWidth, setTopRatedViewportWidth] = useState(0);
+  const topRatedScrollRef = useRef<ScrollViewInstance>(null);
   const stories = useLibraryStore((s) => s.stories);
+  const ratingSummaries = useLibraryStore((s) => s.ratingSummaries);
   const selectedIsland = useLibraryStore((s) => s.selectedIsland);
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const loadStories = useLibraryStore((s) => s.loadStories);
@@ -67,6 +90,29 @@ export default function HomeDashboardScreen() {
     () => stories.find((s) => s.isFeatured) ?? stories[0] ?? null,
     [stories]
   );
+
+  const topRatedStories = useMemo(() => {
+    const ratingsByStory = new Map(ratingSummaries.map((item) => [item.storyId, item]));
+    const ratedStories = stories
+      .filter((story) => ratingsByStory.has(story.id))
+      .sort((a, b) => {
+        const aRating = ratingsByStory.get(a.id)!;
+        const bRating = ratingsByStory.get(b.id)!;
+        return bRating.averageRating - aRating.averageRating || bRating.ratingCount - aRating.ratingCount;
+      })
+      .slice(0, 5)
+      .map((story) => ({ story, summary: ratingsByStory.get(story.id)! }));
+
+    // Tetap tampilkan lima slide bila katalog memiliki cukup dongeng. Saat sebuah
+    // dongeng baru diberi rating, ia otomatis masuk urutan rating tertinggi.
+    const fillerStories = stories
+      .filter((story) => !ratingsByStory.has(story.id))
+      .filter((story) => !ratedStories.some((item) => item.story.id === story.id))
+      .slice(0, Math.max(0, 5 - ratedStories.length))
+      .map((story) => ({ story, summary: null }));
+
+    return placeHighestRatingInCenter([...ratedStories, ...fillerStories]);
+  }, [stories, ratingSummaries]);
 
   const filteredStories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -96,6 +142,14 @@ export default function HomeDashboardScreen() {
       : sleepTimerMinutes > 0
       ? `${sleepTimerMinutes}m`
       : 'Off';
+
+  useEffect(() => {
+    if (!topRatedViewportWidth || topRatedStories.length === 0) return;
+    topRatedScrollRef.current?.scrollTo({
+      x: Math.floor(topRatedStories.length / 2) * 192,
+      animated: false,
+    });
+  }, [topRatedViewportWidth, topRatedStories.length]);
 
   return (
     <View style={styles.root}>
@@ -247,6 +301,81 @@ export default function HomeDashboardScreen() {
               </View>
             </LinearGradient>
           </Pressable>
+        ) : null}
+
+        {topRatedStories.length > 0 ? (
+          <View style={styles.sectionBlock}>
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Rating Tertinggi</Text>
+                <Text style={styles.sectionSub}>Pilihan pembaca yang sudah menamatkan cerita</Text>
+              </View>
+            </View>
+            <View
+              style={styles.topRatedViewport}
+              onLayout={(event) => setTopRatedViewportWidth(event.nativeEvent.layout.width)}
+            >
+              <ScrollView
+                ref={topRatedScrollRef}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={[
+                  styles.topRatedScroll,
+                  { paddingHorizontal: Math.max(0, (topRatedViewportWidth - 180) / 2) },
+                ]}
+                snapToInterval={192}
+                decelerationRate="fast"
+                onScroll={(event) => {
+                  const nextIndex = Math.round(event.nativeEvent.contentOffset.x / 192);
+                  setActiveTopRatedIndex(Math.max(0, Math.min(nextIndex, topRatedStories.length - 1)));
+                }}
+                scrollEventThrottle={16}
+              >
+                {topRatedStories.map(({ story, summary }) => (
+                  <Pressable
+                    key={story.id}
+                    onPress={() => router.push(`/story/${story.id}`)}
+                    style={[styles.topRatedCard, SHADOWS.card]}
+                    accessibilityLabel={`Buka dongeng ${story.title}`}
+                  >
+                    <StoryArtwork
+                      artworkKey={story.artworkKey}
+                      imageUrl={story.coverImageUrl}
+                      style={styles.topRatedArtwork}
+                      size="sm"
+                    />
+                    {summary ? (
+                      <View style={styles.topRatedBadge}>
+                        <MaterialIcons name="star" size={14} color={COLORS.goldenAccent} />
+                        <Text style={styles.topRatedScore}>{summary.averageRating.toFixed(1)}</Text>
+                      </View>
+                    ) : null}
+                    <LinearGradient
+                      colors={['transparent', 'rgba(10, 13, 31, 0.96)']}
+                      style={styles.topRatedOverlay}
+                    >
+                      <Text style={styles.topRatedTitle} numberOfLines={2}>{story.title}</Text>
+                      <Text style={styles.topRatedVotes}>
+                        {summary ? `${summary.ratingCount} penilaian` : 'Belum ada penilaian'}
+                      </Text>
+                    </LinearGradient>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+            <View style={styles.carouselIndicator} accessibilityLabel="Indikator halaman rating tertinggi">
+              {topRatedStories.map((item, index) => (
+                <View
+                  key={item.story.id}
+                  style={[
+                    styles.carouselDot,
+                    index === Math.min(activeTopRatedIndex, topRatedStories.length - 1) &&
+                      styles.carouselDotActive,
+                  ]}
+                />
+              ))}
+            </View>
+          </View>
         ) : null}
 
         {/* Island Categories */}
@@ -560,6 +689,78 @@ const styles = StyleSheet.create({
   },
   sectionBlock: {
     gap: 12,
+  },
+  topRatedScroll: {
+    gap: 12,
+  },
+  topRatedViewport: {
+    width: '100%',
+  },
+  carouselIndicator: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    paddingTop: 2,
+  },
+  carouselDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.borderSoft,
+  },
+  carouselDotActive: {
+    width: 18,
+    backgroundColor: COLORS.sunsetOrange,
+  },
+  topRatedCard: {
+    width: 180,
+    height: 258,
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.lg,
+    overflow: 'hidden',
+  },
+  topRatedArtwork: {
+    width: '100%',
+    height: '100%',
+  },
+  topRatedBadge: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: RADIUS.full,
+    backgroundColor: 'rgba(30, 34, 70, 0.9)',
+  },
+  topRatedOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 12,
+    paddingTop: 42,
+    paddingBottom: 12,
+    gap: 3,
+  },
+  topRatedScore: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    color: COLORS.white,
+  },
+  topRatedTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: 14,
+    lineHeight: 18,
+    color: COLORS.white,
+  },
+  topRatedVotes: {
+    fontFamily: FONTS.regular,
+    fontSize: 11,
+    color: 'rgba(255, 249, 240, 0.82)',
   },
   sectionHeader: {
     flexDirection: 'row',

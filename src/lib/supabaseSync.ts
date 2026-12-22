@@ -11,6 +11,7 @@ import type {
   ChildProfile,
   IslandName,
   ReadingProgress,
+  StoryRatingSummary,
   SceneActorType,
   SceneAmbientTheme,
   SceneCameraPreset,
@@ -598,6 +599,47 @@ export async function pushReadingProgressToCloud(
     return !error;
   } catch {
     return false;
+  }
+}
+
+export async function pushStoryRatingToCloud(
+  userId: string,
+  input: { profileId: string; storyId: string; rating: number }
+): Promise<boolean> {
+  if (!isSupabaseConfigured || !supabase) return false;
+  try {
+    const { error } = await supabase.from('story_ratings').upsert(
+      {
+        user_id: userId,
+        profile_id: input.profileId,
+        story_id: input.storyId,
+        rating: input.rating,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'profile_id,story_id' }
+    );
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function pullStoryRatingSummaries(): Promise<StoryRatingSummary[] | null> {
+  if (!isSupabaseConfigured || !supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from('story_rating_summaries')
+      .select('story_id, average_rating, rating_count')
+      .order('average_rating', { ascending: false })
+      .order('rating_count', { ascending: false });
+    if (error) return null;
+    return (data ?? []).map((row) => ({
+      storyId: String(row.story_id),
+      averageRating: Number(row.average_rating),
+      ratingCount: Number(row.rating_count),
+    }));
+  } catch {
+    return null;
   }
 }
 

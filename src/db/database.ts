@@ -25,6 +25,7 @@ import type {
   StoryArtworkKey,
   StoryHotspot,
   StoryPage,
+  StoryRatingSummary,
   StoryWithProgress,
 } from '@/types/models';
 import { normalizeEmail } from '@/utils/authCrypto';
@@ -118,6 +119,13 @@ export async function initDatabase(): Promise<void> {
           total_pages INTEGER NOT NULL DEFAULT 1,
           is_favorite INTEGER NOT NULL DEFAULT 0,
           is_completed INTEGER NOT NULL DEFAULT 0,
+          updated_at TEXT NOT NULL,
+          PRIMARY KEY (profile_id, story_id)
+        );
+        CREATE TABLE IF NOT EXISTS story_ratings (
+          profile_id TEXT NOT NULL,
+          story_id TEXT NOT NULL,
+          rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
           updated_at TEXT NOT NULL,
           PRIMARY KEY (profile_id, story_id)
         );
@@ -1068,6 +1076,43 @@ export async function upsertReadingProgress(input: {
     input.isCompleted ? 1 : 0,
     now
   );
+}
+
+export async function upsertStoryRating(input: {
+  profileId: string;
+  storyId: string;
+  rating: number;
+}): Promise<void> {
+  const db = await getDb();
+  const now = new Date().toISOString();
+  await db.runAsync(
+    `INSERT INTO story_ratings (profile_id, story_id, rating, updated_at)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(profile_id, story_id) DO UPDATE SET
+       rating = excluded.rating, updated_at = excluded.updated_at`,
+    input.profileId,
+    input.storyId,
+    input.rating,
+    now
+  );
+}
+
+export async function getStoryRatingSummaries(): Promise<StoryRatingSummary[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{
+    story_id: string;
+    average_rating: number;
+    rating_count: number;
+  }>(
+    `SELECT story_id, AVG(rating) AS average_rating, COUNT(*) AS rating_count
+     FROM story_ratings GROUP BY story_id
+     ORDER BY average_rating DESC, rating_count DESC, story_id ASC`
+  );
+  return rows.map((row) => ({
+    storyId: row.story_id,
+    averageRating: Number(row.average_rating),
+    ratingCount: Number(row.rating_count),
+  }));
 }
 
 export async function toggleStoryFavorite(
